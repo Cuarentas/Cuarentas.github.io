@@ -826,14 +826,15 @@ $("#importInput").onchange = (e) => {
   reader.readAsText(file);
 };
 
+  
 /* ================= GitHub 同步 ================= */
-const SYNC_WORKER_URL = "https://gerenzhuye.xiaohuaxan.workers.dev/"; // 换成你的 Worker 地址
-const SYNC_KEY = "xiaohuaxan"; // 第 3 步设置的 AUTH_KEY
+const SYNC_WORKER_URL = "https://gerenzhuye.xiaohuaxan.workers.dev/";
+const SYNC_KEY = "xiaohuaxan";
 
 async function pushToGithub() {
   if (!editing) return;
-  if (!SYNC_WORKER_URL || SYNC_WORKER_URL.includes("https://gerenzhuye.xiaohuaxan.workers.dev/")) {
-    return alert("请先在代码里填入你的 Worker 地址");
+  if (!SYNC_WORKER_URL.startsWith("http")) {
+    return alert("Worker 地址未正确配置");
   }
   const ok = confirm("将当前页面数据覆盖写入仓库的 links.json，确定？");
   if (!ok) return;
@@ -861,16 +862,18 @@ async function pushToGithub() {
 
 async function pullFromGithub() {
   if (!editing) return;
-  if (!SYNC_WORKER_URL || SYNC_WORKER_URL.includes("https://gerenzhuye.xiaohuaxan.workers.dev/")) {
-    return alert("请先在代码里填入你的 Worker 地址");
+  if (!SYNC_WORKER_URL.startsWith("http")) {
+    return alert("Worker 地址未正确配置");
   }
   const ok = confirm("从仓库 links.json 拉取数据，将覆盖当前浏览器本地数据，确定？");
   if (!ok) return;
 
   try {
-    const url = `https://raw.githubusercontent.com/Cuarentas/Cuarentas.github.io/main/links.json?t=${Date.now()}`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error("拉取失败 " + res.status);
+    // 通过 Worker GET 拉取，避免国内 raw.githubusercontent.com 无法访问
+    const res = await fetch(SYNC_WORKER_URL + "?t=" + Date.now(), {
+      method: "GET",
+    });
+    if (!res.ok) throw new Error("拉取失败 " + res.status + " " + (await res.text()));
     const remote = await res.json();
     if (remote.famous && remote.categories) {
       data = remote;
@@ -888,7 +891,7 @@ async function pullFromGithub() {
 $("#pushGithubBtn").onclick = pushToGithub;
 $("#pullGithubBtn").onclick = pullFromGithub;
 
-
+  
 renderEngineSelect();
 render();
 </script>
