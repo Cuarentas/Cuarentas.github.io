@@ -29,40 +29,19 @@
       border-bottom: 1px solid var(--line);
       padding: 22px 20px 20px;
     }
-    .header-inner {
-      max-width: 1240px;
-      margin: 0 auto;
-      position: relative;
-    }
+    .header-inner { max-width: 1240px; margin: 0 auto; position: relative; }
     .search-wrap { max-width: 720px; margin: 0 auto; }
     .logo-line {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 14px;
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: .3px;
+      display: flex; align-items: center; justify-content: center;
+      gap: 8px; margin-bottom: 14px; font-size: 19px; font-weight: 800; letter-spacing: .3px;
     }
-    .logo-line .dot {
-      width: 9px; height: 9px; border-radius: 50%;
-      background: var(--accent);
-    }
+    .logo-line .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
     .search-box {
-      display: flex;
-      align-items: center;
-      background: #fff;
-      border: 1.5px solid var(--line);
-      border-radius: 14px;
-      padding: 5px;
-      box-shadow: var(--shadow);
-      transition: border-color .15s, box-shadow .15s;
+      display: flex; align-items: center; background: #fff;
+      border: 1.5px solid var(--line); border-radius: 14px; padding: 5px;
+      box-shadow: var(--shadow); transition: border-color .15s, box-shadow .15s;
     }
-    .search-box:focus-within {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(37,99,235,.12);
-    }
+    .search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
     .search-box select, .search-box input, .search-box button {
       font: inherit; border: none; outline: none; background: transparent; color: var(--text);
     }
@@ -70,33 +49,26 @@
       padding: 0 10px; border-right: 1px solid var(--line);
       cursor: pointer; font-size: 13px; color: var(--muted);
     }
-    .search-box input {
-      flex: 1; min-width: 0; padding: 10px 12px; font-size: 15px;
-    }
+    .search-box input { flex: 1; min-width: 0; padding: 10px 12px; font-size: 15px; }
     .search-box button {
-      padding: 9px 20px; border-radius: 10px;
-      background: var(--accent); color: #fff; font-weight: 600;
-      cursor: pointer; font-size: 14px;
+      padding: 9px 20px; border-radius: 10px; background: var(--accent);
+      color: #fff; font-weight: 600; cursor: pointer; font-size: 14px;
     }
     .search-box button:hover { opacity: .9; }
 
     .mode-toggle {
-      position: absolute; right: 0; top: 0;
-      border: 1px solid var(--line); background: #fff; color: var(--muted);
-      padding: 6px 11px; border-radius: 10px; font-size: 12px;
-      cursor: pointer; transition: all .15s;
+      position: absolute; right: 0; top: 0; border: 1px solid var(--line);
+      background: #fff; color: var(--muted); padding: 6px 11px; border-radius: 10px;
+      font-size: 12px; cursor: pointer; transition: all .15s;
     }
     .mode-toggle:hover { border-color: var(--accent); color: var(--accent); }
-    body.editing .mode-toggle {
-      background: var(--accent); color: #fff; border-color: var(--accent);
-    }
+    body.editing .mode-toggle { background: var(--accent); color: #fff; border-color: var(--accent); }
 
     .edit-banner {
-      display: none; max-width: 1240px; margin: 12px auto 0;
-      padding: 10px 14px; border-radius: 12px;
-      background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412;
-      font-size: 13px; align-items: center; justify-content: space-between;
-      gap: 12px; flex-wrap: wrap;
+      display: none; max-width: 1240px; margin: 12px auto 0; padding: 10px 14px;
+      border-radius: 12px; background: #fff7ed; border: 1px solid #fed7aa;
+      color: #9a3412; font-size: 13px; align-items: center;
+      justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
     body.editing .edit-banner { display: flex; }
     .edit-banner .actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -106,9 +78,7 @@
     }
     .edit-banner button:hover { background: #ffedd5; }
 
-    .container {
-      max-width: 1240px; margin: 0 auto; padding: 20px 20px 64px;
-    }
+    .container { max-width: 1240px; margin: 0 auto; padding: 20px 20px 64px; }
     .section-title {
       display: flex; align-items: center; gap: 8px;
       font-size: 15px; font-weight: 700; margin: 4px 0 12px;
@@ -119,10 +89,9 @@
       padding: 2px 8px; border-radius: 99px;
     }
 
-    /* 名站推荐：每行 8 列，16 个刚好排满两行 */
+    /* 名站 8 列 × 2 行 = 16 个刚好铺满 */
     .site-grid {
-      display: grid;
-      grid-template-columns: repeat(8, minmax(0, 1fr));
+      display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
       gap: 10px; margin-bottom: 24px;
     }
     @media (max-width: 1100px) { .site-grid { grid-template-columns: repeat(4, 1fr); } }
@@ -130,10 +99,9 @@
 
     .site-card {
       position: relative; display: flex; align-items: center; gap: 8px;
-      padding: 10px 11px; background: var(--panel);
-      border: 1px solid var(--line); border-radius: 12px;
-      text-decoration: none; color: var(--text); box-shadow: var(--shadow);
-      transition: border-color .15s, transform .15s; min-width: 0;
+      padding: 10px 11px; background: var(--panel); border: 1px solid var(--line);
+      border-radius: 12px; text-decoration: none; color: var(--text);
+      box-shadow: var(--shadow); transition: border-color .15s, transform .15s; min-width: 0;
     }
     .site-card:hover { border-color: var(--accent); transform: translateY(-1px); }
     .site-card .name {
@@ -142,11 +110,10 @@
     }
 
     .favicon {
-      position: relative; width: 26px; height: 26px;
-      border-radius: 7px; background: #f1f5f9;
-      display: inline-flex; align-items: center; justify-content: center;
-      overflow: hidden; font-size: 12px; font-weight: 700;
-      color: var(--muted); flex: none;
+      position: relative; width: 26px; height: 26px; border-radius: 7px;
+      background: #f1f5f9; display: inline-flex; align-items: center;
+      justify-content: center; overflow: hidden; font-size: 12px;
+      font-weight: 700; color: var(--muted); flex: none;
     }
     .favicon .fallback { line-height: 1; user-select: none; }
     .favicon img {
@@ -155,9 +122,9 @@
     }
     .favicon.has-img .fallback { display: none; }
 
-    .categories-grid {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
-    }
+    .categories-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 900px) { .categories-grid { grid-template-columns: 1fr; } }
+
     .category-block {
       background: var(--panel); border: 1px solid var(--line);
       border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
@@ -166,9 +133,7 @@
       display: flex; align-items: center; gap: 8px;
       margin-bottom: 10px; font-size: 14px; font-weight: 700;
     }
-    .category-header .count {
-      font-size: 11px; font-weight: 400; color: var(--muted);
-    }
+    .category-header .count { font-size: 11px; font-weight: 400; color: var(--muted); }
     .link-list { display: flex; flex-wrap: wrap; gap: 8px; }
     .link-chip {
       position: relative; display: inline-flex; align-items: center; gap: 6px;
@@ -181,55 +146,44 @@
 
     .del-btn {
       display: none; position: absolute; top: -6px; right: -6px;
-      width: 18px; height: 18px; border-radius: 50%;
-      border: 1px solid #fecaca; background: #fff; color: #dc2626;
-      font-size: 10px; line-height: 1; cursor: pointer;
-      align-items: center; justify-content: center; z-index: 2;
+      width: 18px; height: 18px; border-radius: 50%; border: 1px solid #fecaca;
+      background: #fff; color: #dc2626; font-size: 10px; line-height: 1;
+      cursor: pointer; align-items: center; justify-content: center; z-index: 2;
     }
     body.editing .del-btn { display: inline-flex; }
     .del-btn:hover { background: #fee2e2; }
 
     .fab {
       display: none; position: fixed; right: 28px; bottom: 28px;
-      width: 46px; height: 46px; border-radius: 50%;
-      border: none; background: var(--accent); color: #fff;
-      font-size: 24px; cursor: pointer;
+      width: 46px; height: 46px; border-radius: 50%; border: none;
+      background: var(--accent); color: #fff; font-size: 24px; cursor: pointer;
       box-shadow: 0 8px 24px rgba(37,99,235,.35); z-index: 10;
     }
     body.editing .fab { display: block; }
 
     .modal-mask {
       position: fixed; inset: 0; background: rgba(15,23,42,.35);
-      display: none; align-items: center; justify-content: center;
-      padding: 16px; z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
     }
     .modal-mask.open { display: flex; }
     .modal {
       width: 100%; max-width: 400px; background: #fff;
-      border-radius: 16px; padding: 18px;
-      box-shadow: 0 20px 60px rgba(0,0,0,.25);
+      border-radius: 16px; padding: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.25);
     }
     .modal h3 { margin: 0 0 14px; font-size: 16px; }
-    .modal label {
-      display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px;
-    }
+    .modal label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
     .modal input, .modal select {
       width: 100%; padding: 9px 10px; border-radius: 10px;
       border: 1px solid var(--line); font: inherit; font-size: 13px; outline: none;
     }
     .modal input:focus, .modal select:focus { border-color: var(--accent); }
     .modal-error { color: #dc2626; font-size: 12px; margin-top: 8px; min-height: 16px; }
-    .modal-actions {
-      display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px;
-    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
     .modal-actions button {
-      padding: 8px 14px; border-radius: 10px;
-      border: 1px solid var(--line); background: #fff;
-      cursor: pointer; font: inherit; font-size: 13px;
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line);
+      background: #fff; cursor: pointer; font: inherit; font-size: 13px;
     }
-    .modal-actions button.primary {
-      background: var(--accent); color: #fff; border-color: var(--accent);
-    }
+    .modal-actions button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
   </style>
 </head>
 <body>
@@ -321,9 +275,7 @@ const store = {
   set(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
 };
 
-/* ====== 扩充后的默认数据 ====== */
 const defaultData = {
-  /* 16 个名站，8 列 × 2 行完整排版 */
   famous: [
     { name: "淘宝", url: "https://www.taobao.com" },
     { name: "京东", url: "https://www.jd.com" },
@@ -452,7 +404,8 @@ const defaultData = {
   ]
 };
 
-const dataKey = "clean_nav_360_v2";
+/* 关键：升级本地存储键名到 v3，避免旧缓存覆盖新默认数据 */
+const dataKey = "clean_nav_360_v3";
 const passKey = "clean_nav_360_pass";
 const DEFAULT_PASS = "123456";
 
@@ -531,65 +484,50 @@ function render() {
   });
 }
 
-/* ---------- 管理模式 + 密码验证 ---------- */
+/* 管理模式 + 密码 */
 const passModal = $("#passModal");
 const passInput = $("#passInput");
 const passError = $("#passError");
 
 function openPassModal() {
-  passInput.value = "";
-  passError.textContent = "";
+  passInput.value = ""; passError.textContent = "";
   passModal.classList.add("open");
   setTimeout(() => passInput.focus(), 30);
 }
 function closePassModal() { passModal.classList.remove("open"); }
 
 function enterEditing() {
-  editing = true;
-  document.body.classList.add("editing");
+  editing = true; document.body.classList.add("editing");
   $("#modeBtn").textContent = "✕ 退出管理";
 }
 function exitEditing() {
-  editing = false;
-  document.body.classList.remove("editing");
+  editing = false; document.body.classList.remove("editing");
   $("#modeBtn").textContent = "⚙ 管理模式";
 }
 
-$("#modeBtn").onclick = () => {
-  if (editing) exitEditing();
-  else openPassModal();
-};
-
+$("#modeBtn").onclick = () => { editing ? exitEditing() : openPassModal(); };
 $("#passCancel").onclick = closePassModal;
 passModal.onclick = (e) => { if (e.target === passModal) closePassModal(); };
 $("#passOk").onclick = () => {
-  if (passInput.value === getPass()) {
-    closePassModal();
-    enterEditing();
-  } else {
-    passError.textContent = "密码不正确，请重试。";
-    passInput.select();
-  }
+  if (passInput.value === getPass()) { closePassModal(); enterEditing(); }
+  else { passError.textContent = "密码不正确，请重试。"; passInput.select(); }
 };
 passInput.onkeydown = (e) => { if (e.key === "Enter") $("#passOk").click(); };
-
 $("#doneEditBtn").onclick = exitEditing;
 
-/* ---------- 恢复默认 ---------- */
+/* 恢复默认 */
 $("#resetDefaultBtn").onclick = () => {
-  if (!confirm("确定恢复默认数据吗？你删除或添加的链接会还原成初始状态。")) return;
+  if (!confirm("确定恢复默认数据吗？")) return;
   data = JSON.parse(JSON.stringify(defaultData));
-  saveData();
-  render();
+  saveData(); render();
 };
 
-/* ---------- 修改密码 ---------- */
+/* 修改密码 */
 const changePassModal = $("#changePassModal");
 const newPassInput = $("#newPassInput");
 const newPassError = $("#newPassError");
 $("#changePassBtn").onclick = () => {
-  newPassInput.value = "";
-  newPassError.textContent = "";
+  newPassInput.value = ""; newPassError.textContent = "";
   changePassModal.classList.add("open");
   setTimeout(() => newPassInput.focus(), 30);
 };
@@ -597,27 +535,20 @@ $("#newPassCancel").onclick = () => changePassModal.classList.remove("open");
 changePassModal.onclick = (e) => { if (e.target === changePassModal) changePassModal.classList.remove("open"); };
 $("#newPassSave").onclick = () => {
   const val = newPassInput.value.trim();
-  if (val.length < 4) {
-    newPassError.textContent = "密码至少 4 位。";
-    return;
-  }
-  setPass(val);
-  changePassModal.classList.remove("open");
-  alert("管理密码已修改。");
+  if (val.length < 4) { newPassError.textContent = "密码至少 4 位。"; return; }
+  setPass(val); changePassModal.classList.remove("open"); alert("管理密码已修改。");
 };
 newPassInput.onkeydown = (e) => { if (e.key === "Enter") $("#newPassSave").click(); };
 
-/* ---------- 添加网址 ---------- */
+/* 添加网址 */
 const modal = $("#addModal");
 const mCat = $("#mCat");
 $("#addBtn").onclick = () => {
   if (!editing) return;
   mCat.innerHTML = `<option value="famous">名站推荐</option>` +
     data.categories.map((c, i) => `<option value="${i}">${escapeHtml(c.icon + " " + c.name)}</option>`).join("");
-  $("#mName").value = "";
-  $("#mUrl").value = "";
-  modal.classList.add("open");
-  $("#mName").focus();
+  $("#mName").value = ""; $("#mUrl").value = "";
+  modal.classList.add("open"); $("#mName").focus();
 };
 $("#mCancel").onclick = () => modal.classList.remove("open");
 modal.onclick = (e) => { if (e.target === modal) modal.classList.remove("open"); };
@@ -628,17 +559,12 @@ $("#mSave").onclick = () => {
   if (!name || !url) return alert("请填写名称和网址");
   if (!/^https?:\/\//i.test(url)) url = "https://" + url;
   const val = mCat.value;
-  if (val === "famous") {
-    data.famous.push({ name, url });
-  } else {
-    data.categories[Number(val)].links.push({ name, url });
-  }
-  saveData();
-  modal.classList.remove("open");
-  render();
+  if (val === "famous") data.famous.push({ name, url });
+  else data.categories[Number(val)].links.push({ name, url });
+  saveData(); modal.classList.remove("open"); render();
 };
 
-/* ---------- 搜索 ---------- */
+/* 搜索 */
 $("#searchForm").onsubmit = (e) => {
   e.preventDefault();
   const q = $("#q").value.trim();
@@ -653,7 +579,7 @@ $("#searchForm").onsubmit = (e) => {
   location.href = engines[$("#engine").value] + encodeURIComponent(q);
 };
 
-/* ---------- 导入导出 ---------- */
+/* 导入导出 */
 $("#exportBtn").onclick = () => {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
@@ -669,13 +595,8 @@ $("#importInput").onchange = (e) => {
     try {
       const parsed = JSON.parse(reader.result);
       if (parsed.famous && parsed.categories) {
-        data = parsed;
-        saveData();
-        render();
-        alert("导入成功");
-      } else {
-        alert("JSON 缺少 famous 或 categories 字段");
-      }
+        data = parsed; saveData(); render(); alert("导入成功");
+      } else alert("JSON 缺少 famous 或 categories 字段");
     } catch { alert("JSON 格式有误"); }
   };
   reader.readAsText(file);
