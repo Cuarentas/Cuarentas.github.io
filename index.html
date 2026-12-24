@@ -182,6 +182,29 @@
     }
     .link-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
     .link-chip .favicon { width: 18px; height: 18px; border-radius: 5px; font-size: 10px; }
+    .link-chip.temp {
+      background: #fffbeb;
+      border: 1px dashed #f59e0b;
+    }
+    .link-chip .temp-badge {
+      font-size: 10px;
+      color: #b45309;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      padding: 0 4px;
+      border-radius: 4px;
+      margin-left: 2px;
+    }
+    .fav-notice {
+      width: 100%;
+      font-size: 12px;
+      color: #b45309;
+      background: #fffbeb;
+      border: 1px dashed #f59e0b;
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 4px;
+    }
 
     .del-btn {
       display: none; position: absolute; top: -6px; right: -6px;
@@ -192,13 +215,17 @@
     body.editing .del-btn { display: inline-flex; }
     .del-btn:hover { background: #fee2e2; }
 
+    /* 右下角按钮改为始终显示：普通模式用于快速收藏，管理模式用于任意分类添加 */
     .fab {
-      display: none; position: fixed; right: 28px; bottom: 28px;
+      display: block; position: fixed; right: 28px; bottom: 28px;
       width: 46px; height: 46px; border-radius: 50%; border: none;
       background: var(--accent); color: #fff; font-size: 24px; cursor: pointer;
       box-shadow: 0 8px 24px rgba(37,99,235,.35); z-index: 10;
     }
-    body.editing .fab { display: block; }
+    body:not(.editing) .fab {
+      background: #f59e0b;
+      box-shadow: 0 8px 24px rgba(245,158,11,.35);
+    }
 
     .modal-mask {
       position: fixed; inset: 0; background: rgba(15,23,42,.35);
@@ -216,6 +243,16 @@
       border: 1px solid var(--line); font: inherit; font-size: 13px; outline: none;
     }
     .modal input:focus, .modal select:focus { border-color: var(--accent); }
+    .modal-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #b45309;
+      background: #fffbeb;
+      border: 1px dashed #f59e0b;
+      border-radius: 8px;
+      padding: 8px 10px;
+      line-height: 1.5;
+    }
     .modal-error { color: #dc2626; font-size: 12px; margin-top: 8px; min-height: 16px; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
     .modal-actions button {
@@ -265,7 +302,7 @@
   </header>
 
   <main class="container" id="app"></main>
-  <button class="fab" id="addBtn" title="添加网址">+</button>
+  <button class="fab" id="addBtn" title="快速收藏 / 添加网址">+</button>
 
   <div class="modal-mask" id="passModal">
     <div class="modal">
@@ -295,13 +332,14 @@
 
   <div class="modal-mask" id="addModal">
     <div class="modal">
-      <h3>添加网址</h3>
+      <h3 id="addModalTitle">快速收藏</h3>
       <label>网站名称</label>
       <input id="mName" placeholder="例如：我的博客" />
       <label>网址</label>
       <input id="mUrl" placeholder="https://example.com" />
       <label>放到哪个分类</label>
       <select id="mCat"></select>
+      <div class="modal-note" id="addModalNote" style="display:none;"></div>
       <div class="modal-actions">
         <button id="mCancel">取消</button>
         <button class="primary" id="mSave">保存</button>
@@ -569,23 +607,24 @@ const defaultData = {
       { name: "Namecheap", url: "https://www.namecheap.com/" },
       { name: "GoDaddy", url: "https://www.godaddy.com/" }
     ]},
-    /* 第 18 个分类：我的收藏（刚好补齐双列网格） */
     { name: "我的收藏", icon: "⭐", links: [] }
   ]
 };
 
-const dataKey = "clean_nav_360_v8"; // 保留原存储键，不丢你现有本地数据
+const dataKey = "clean_nav_360_v8";
 const passKey = "clean_nav_360_pass";
 const DEFAULT_PASS = "123456";
 
 let data = store.get(dataKey, null) || JSON.parse(JSON.stringify(defaultData));
 let editing = false;
 
+/* 普通模式下的临时收藏：只存在内存中，刷新/重开页面自动清空 */
+let pendingFavs = [];
+
 function saveData() { store.set(dataKey, data); }
 function getPass() { return localStorage.getItem(passKey) || DEFAULT_PASS; }
 function setPass(v) { localStorage.setItem(passKey, v); }
 
-/* 自动确保「我的收藏」分类存在（兼容旧缓存和拉取旧数据） */
 function ensureMyFav() {
   if (!Array.isArray(data.categories)) data.categories = [];
   if (!data.categories.some(c => c.name === "我的收藏")) {
@@ -672,6 +711,7 @@ function render() {
 
   sortByLength(data.famous);
   data.categories.forEach(cat => sortByLength(cat.links));
+  sortByLength(pendingFavs);
 
   let html = "";
 
@@ -689,12 +729,21 @@ function render() {
   html += `<div class="section-title">🗂 分类导航 <span class="tag">按字数由少到多</span></div>`;
   html += `<div class="categories-grid">`;
   data.categories.forEach((cat, ci) => {
+    const isMyFav = cat.name === "我的收藏";
+    const totalCount = cat.links.length + (isMyFav ? pendingFavs.length : 0);
+
     html += `<div class="category-block">
-      <div class="category-header">${cat.icon} ${escapeHtml(cat.name)} <span class="count">${cat.links.length}</span></div>
+      <div class="category-header">${cat.icon} ${escapeHtml(cat.name)} <span class="count">${totalCount}</span></div>
       <div class="link-list">`;
-    if (!cat.links.length) {
-      html += `<div class="empty-hint">${editing ? "暂无收藏，点击右下角 + 添加" : "暂无收藏网址"}</div>`;
+
+    if (isMyFav && pendingFavs.length) {
+      html += `<div class="fav-notice">有 ${pendingFavs.length} 条临时收藏，进入管理模式验证密码后会自动永久保存；未验证前刷新页面会丢弃。</div>`;
+    }
+
+    if (!totalCount) {
+      html += `<div class="empty-hint">${editing ? "暂无收藏，点击右下角 + 添加" : "暂无收藏网址，点右下角 + 可快速临时收藏"}</div>`;
     } else {
+      /* 先渲染正式收藏 */
       cat.links.forEach((link, li) => {
         html += `<a class="link-chip" href="${escapeHtml(link.url)}" target="_blank" rel="noopener">
           ${faviconHtml(link.url, link.name)}
@@ -702,6 +751,17 @@ function render() {
           <button class="del-btn" data-type="cat" data-cat="${ci}" data-link="${li}" title="删除">✕</button>
         </a>`;
       });
+
+      /* 再渲染临时收藏 */
+      if (isMyFav) {
+        pendingFavs.forEach((link, pi) => {
+          html += `<a class="link-chip temp" href="${escapeHtml(link.url)}" target="_blank" rel="noopener" title="临时收藏，进入管理模式后自动永久保存">
+            ${faviconHtml(link.url, link.name)}
+            <span>${escapeHtml(link.name)}</span>
+            <span class="temp-badge">临时</span>
+          </a>`;
+        });
+      }
     }
     html += `</div></div>`;
   });
@@ -738,13 +798,49 @@ function openPassModal() {
 }
 function closePassModal() { passModal.classList.remove("open"); }
 
-function enterEditing() {
-  editing = true; document.body.classList.add("editing");
-  $("#modeBtn").textContent = "✕ 退出管理";
+function commitPendingFavs() {
+  if (!pendingFavs.length) return 0;
+  ensureMyFav();
+  const favCat = data.categories.find(c => c.name === "我的收藏");
+  let merged = 0;
+
+  pendingFavs.forEach(item => {
+    const dup = favCat.links.some(l => l.url === item.url || l.name === item.name);
+    if (!dup) {
+      favCat.links.push({ name: item.name, url: item.url });
+      merged++;
+    }
+  });
+
+  pendingFavs = [];
+  if (merged > 0) {
+    saveData();
+    render();
+  }
+  return merged;
 }
+
+function enterEditing() {
+  editing = true;
+  document.body.classList.add("editing");
+  $("#modeBtn").textContent = "✕ 退出管理";
+
+  const before = pendingFavs.length;
+  if (before > 0) {
+    const merged = commitPendingFavs();
+    if (merged > 0) {
+      alert(`已自动将 ${merged} 条临时收藏永久保存到「我的收藏」。\n如需同步到 GitHub，请点击“☁ 同步到 GitHub”。`);
+    } else {
+      alert("临时收藏与已有收藏重复，已自动忽略。");
+    }
+  }
+}
+
 function exitEditing() {
-  editing = false; document.body.classList.remove("editing");
+  editing = false;
+  document.body.classList.remove("editing");
   $("#modeBtn").textContent = "⚙ 管理模式";
+  render();
 }
 
 $("#modeBtn").onclick = () => { editing ? exitEditing() : openPassModal(); };
@@ -760,6 +856,7 @@ $("#doneEditBtn").onclick = exitEditing;
 $("#resetDefaultBtn").onclick = () => {
   if (!confirm("确定恢复默认数据吗？")) return;
   data = JSON.parse(JSON.stringify(defaultData));
+  pendingFavs = [];
   saveData(); render();
 };
 
@@ -780,18 +877,35 @@ $("#newPassSave").onclick = () => {
 };
 newPassInput.onkeydown = (e) => { if (e.key === "Enter") $("#newPassSave").click(); };
 
-/* 添加网址：默认选中「我的收藏」 */
+/* 添加网址：普通模式仅临时收藏到「我的收藏」，管理模式可永久保存到任意分类 */
 const modal = $("#addModal");
 const mCat = $("#mCat");
+const addModalTitle = $("#addModalTitle");
+const addModalNote = $("#addModalNote");
+
 $("#addBtn").onclick = () => {
-  if (!editing) return;
   ensureMyFav();
   const favIdx = data.categories.findIndex(c => c.name === "我的收藏");
-  mCat.innerHTML = `<option value="famous">新闻名站</option>` +
-    data.categories.map((c, i) => `<option value="${i}">${escapeHtml(c.icon + " " + c.name)}</option>`).join("");
-  if (favIdx >= 0) mCat.value = String(favIdx);
+
+  if (!editing) {
+    addModalTitle.textContent = "快速收藏（临时）";
+    mCat.innerHTML = `<option value="fav">⭐ 我的收藏</option>`;
+    mCat.disabled = true;
+    addModalNote.style.display = "block";
+    addModalNote.textContent = "当前未进入管理模式：保存后仅临时显示在「我的收藏」中，不会写入本地存储；未验证前刷新页面会自动丢弃。进入管理模式验证密码后会自动永久保存。";
+  } else {
+    addModalTitle.textContent = "添加网址";
+    mCat.disabled = false;
+    mCat.innerHTML = `<option value="famous">新闻名站</option>` +
+      data.categories.map((c, i) => `<option value="${i}">${escapeHtml(c.icon + " " + c.name)}</option>`).join("");
+    if (favIdx >= 0) mCat.value = String(favIdx);
+    addModalNote.style.display = "none";
+    addModalNote.textContent = "";
+  }
+
   $("#mName").value = ""; $("#mUrl").value = "";
-  modal.classList.add("open"); $("#mName").focus();
+  modal.classList.add("open");
+  $("#mName").focus();
 };
 $("#mCancel").onclick = () => modal.classList.remove("open");
 modal.onclick = (e) => { if (e.target === modal) modal.classList.remove("open"); };
@@ -801,10 +915,21 @@ $("#mSave").onclick = () => {
   let url = $("#mUrl").value.trim();
   if (!name || !url) return alert("请填写名称和网址");
   if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+
+  if (!editing) {
+    pendingFavs.push({ name, url });
+    modal.classList.remove("open");
+    render();
+    alert("已临时加入「我的收藏」。\n进入管理模式验证密码后才会永久保存；未验证前刷新页面会恢复原状。");
+    return;
+  }
+
   const val = mCat.value;
   if (val === "famous") data.famous.push({ name, url });
   else data.categories[Number(val)].links.push({ name, url });
-  saveData(); modal.classList.remove("open"); render();
+  saveData();
+  modal.classList.remove("open");
+  render();
 };
 
 /* 搜索 */
