@@ -89,7 +89,7 @@
       padding: 2px 8px; border-radius: 99px;
     }
 
-    /* 名站 8 列 × 2 行 = 16 个刚好铺满 */
+    /* 名站 8 列 × 2 行 = 16 个新闻媒体铺满 */
     .site-grid {
       display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
       gap: 10px; margin-bottom: 24px;
@@ -207,7 +207,7 @@
       </div>
     </div>
     <div class="edit-banner">
-      <span>管理模式已开启（需密码验证）。</span>
+      <span>管理模式已开启（密码验证保护）。</span>
       <div class="actions">
         <button id="exportBtn">导出 JSON</button>
         <label style="border:1px solid #fdba74;background:#fff;padding:5px 10px;border-radius:8px;cursor:pointer;">
@@ -276,26 +276,55 @@ const store = {
 };
 
 const defaultData = {
+  /* 16 个纯新闻资讯大站，铺满名站区域 */
   famous: [
-    { name: "淘宝", url: "https://www.taobao.com" },
-    { name: "京东", url: "https://www.jd.com" },
-    { name: "天猫", url: "https://www.tmall.com" },
-    { name: "拼多多", url: "https://www.pinduoduo.com" },
-    { name: "B站", url: "https://www.bilibili.com" },
-    { name: "抖音", url: "https://www.douyin.com" },
-    { name: "快手", url: "https://www.kuaishou.com" },
-    { name: "微博", url: "https://weibo.com" },
-    { name: "知乎", url: "https://www.zhihu.com" },
-    { name: "小红书", url: "https://www.xiaohongshu.com" },
-    { name: "百度", url: "https://www.baidu.com" },
-    { name: "腾讯视频", url: "https://v.qq.com" },
-    { name: "网易云音乐", url: "https://music.163.com" },
-    { name: "QQ邮箱", url: "https://mail.qq.com" },
-    { name: "GitHub", url: "https://github.com" },
-    { name: "DeepSeek", url: "https://chat.deepseek.com" }
+    { name: "新浪新闻", url: "https://news.sina.com.cn" },
+    { name: "腾讯新闻", url: "https://news.qq.com" },
+    { name: "网易新闻", url: "https://news.163.com" },
+    { name: "人民网", url: "https://www.people.com.cn" },
+    { name: "新华网", url: "https://www.xinhuanet.com" },
+    { name: "央视网", url: "https://www.cctv.com" },
+    { name: "澎湃新闻", url: "https://www.thepaper.cn" },
+    { name: "凤凰网", url: "https://www.ifeng.com" },
+    { name: "今日头条", url: "https://www.toutiao.com" },
+    { name: "光明网", url: "https://www.gmw.cn" },
+    { name: "中国经济网", url: "https://www.ce.cn" },
+    { name: "中国新闻网", url: "https://www.chinanews.com.cn" },
+    { name: "界面新闻", url: "https://www.jiemian.com" },
+    { name: "财新网", url: "https://www.caixin.com" },
+    { name: "央广网", url: "https://www.cnr.cn" },
+    { name: "观察者网", url: "https://www.guancha.cn" }
   ],
   categories: [
-    { name: "短视频直播", icon: "📺", links: [
+    { name: "即时通讯与社交", icon: "💬", links: [
+      { name: "网页版微信", url: "https://wx.qq.com/" },
+      { name: "微信官网", url: "https://weixin.qq.com/" },
+      { name: "QQ", url: "https://im.qq.com/" },
+      { name: "X (Twitter)", url: "https://x.com/" },
+      { name: "Instagram", url: "https://www.instagram.com/" },
+      { name: "Messenger", url: "https://www.messenger.com/" },
+      { name: "WhatsApp", url: "https://web.whatsapp.com/" },
+      { name: "Telegram", url: "https://web.telegram.org/" },
+      { name: "Signal", url: "https://signal.org/" },
+      { name: "Skype", url: "https://www.skype.com/" },
+      { name: "Slack", url: "https://slack.com/" },
+      { name: "Discord", url: "https://discord.com/" }
+    ]},
+    { name: "新闻综合与报刊", icon: "📰", links: [
+      { name: "新浪新闻", url: "https://news.sina.com.cn" },
+      { name: "腾讯新闻", url: "https://news.qq.com" },
+      { name: "网易新闻", url: "https://news.163.com" },
+      { name: "人民网", url: "https://www.people.com.cn" },
+      { name: "新华网", url: "https://www.xinhuanet.com" },
+      { name: "央视网", url: "https://www.cctv.com" },
+      { name: "澎湃新闻", url: "https://www.thepaper.cn" },
+      { name: "凤凰网", url: "https://www.ifeng.com" },
+      { name: "今日头条", url: "https://www.toutiao.com" },
+      { name: "光明网", url: "https://www.gmw.cn" },
+      { name: "中国经济网", url: "https://www.ce.cn" },
+      { name: "中国新闻网", url: "https://www.chinanews.com.cn" }
+    ]},
+    { name: "短视频与直播", icon: "📺", links: [
       { name: "抖音", url: "https://www.douyin.com" },
       { name: "快手", url: "https://www.kuaishou.com" },
       { name: "B站", url: "https://www.bilibili.com" },
@@ -305,26 +334,17 @@ const defaultData = {
       { name: "虎牙", url: "https://www.huya.com" },
       { name: "YY直播", url: "https://www.yy.com" }
     ]},
-    { name: "新闻资讯", icon: "📰", links: [
-      { name: "新浪新闻", url: "https://news.sina.com.cn" },
-      { name: "腾讯新闻", url: "https://news.qq.com" },
-      { name: "网易新闻", url: "https://news.163.com" },
-      { name: "人民网", url: "https://www.people.com.cn" },
-      { name: "新华网", url: "https://www.xinhuanet.com" },
-      { name: "央视网", url: "https://www.cctv.com" },
-      { name: "凤凰网", url: "https://www.ifeng.com" },
-      { name: "澎湃新闻", url: "https://www.thepaper.cn" },
-      { name: "界面新闻", url: "https://www.jiemian.com" }
-    ]},
-    { name: "视频", icon: "🎬", links: [
+    { name: "长视频与影视", icon: "🎬", links: [
       { name: "爱奇艺", url: "https://www.iqiyi.com" },
       { name: "腾讯视频", url: "https://v.qq.com" },
       { name: "优酷", url: "https://www.youku.com" },
       { name: "芒果TV", url: "https://www.mgtv.com" },
+      { name: "搜狐视频", url: "https://tv.sohu.com" },
       { name: "YouTube", url: "https://www.youtube.com" },
-      { name: "Netflix", url: "https://www.netflix.com" }
+      { name: "Netflix", url: "https://www.netflix.com" },
+      { name: "Twitch", url: "https://www.twitch.tv" }
     ]},
-    { name: "购物", icon: "🛒", links: [
+    { name: "购物与电商", icon: "🛒", links: [
       { name: "淘宝", url: "https://www.taobao.com" },
       { name: "京东", url: "https://www.jd.com" },
       { name: "天猫", url: "https://www.tmall.com" },
@@ -333,12 +353,15 @@ const defaultData = {
       { name: "唯品会", url: "https://www.vip.com" },
       { name: "闲鱼", url: "https://www.goofish.com" },
       { name: "得物", url: "https://www.dewu.com" },
-      { name: "小米商城", url: "https://www.mi.com" }
+      { name: "小米商城", url: "https://www.mi.com" },
+      { name: "亚马逊", url: "https://www.amazon.cn" }
     ]},
-    { name: "游戏", icon: "🎮", links: [
+    { name: "游戏与电竞", icon: "🎮", links: [
       { name: "Steam", url: "https://store.steampowered.com" },
+      { name: "Epic Games", url: "https://store.epicgames.com" },
       { name: "WeGame", url: "https://www.wegame.com.cn" },
-      { name: "Epic", url: "https://store.epicgames.com" },
+      { name: "GOG", url: "https://www.gog.com" },
+      { name: "itch.io", url: "https://itch.io" },
       { name: "4399", url: "https://www.4399.com" },
       { name: "7K7K", url: "https://www.7k7k.com" },
       { name: "TapTap", url: "https://www.taptap.cn" },
@@ -349,6 +372,8 @@ const defaultData = {
     { name: "AI工具", icon: "🤖", links: [
       { name: "DeepSeek", url: "https://chat.deepseek.com" },
       { name: "ChatGPT", url: "https://chat.openai.com" },
+      { name: "Claude", url: "https://claude.ai" },
+      { name: "Gemini", url: "https://gemini.google.com" },
       { name: "Kimi", url: "https://kimi.moonshot.cn" },
       { name: "豆包", url: "https://www.doubao.com" },
       { name: "文心一言", url: "https://yiyan.baidu.com" },
@@ -356,56 +381,63 @@ const defaultData = {
       { name: "腾讯元宝", url: "https://yuanbao.tencent.com" },
       { name: "秘塔AI搜索", url: "https://metaso.cn" },
       { name: "Perplexity", url: "https://www.perplexity.ai" },
-      { name: "Claude", url: "https://claude.ai" }
+      { name: "Grok", url: "https://grok.com/" }
     ]},
-    { name: "在线学习", icon: "📚", links: [
+    { name: "在线学习与阅读", icon: "📚", links: [
       { name: "中国大学MOOC", url: "https://www.icourse163.org" },
-      { name: "B站课堂", url: "https://www.bilibili.com/cheese" },
       { name: "学堂在线", url: "https://www.xuetangx.com" },
+      { name: "国家高等教育智慧平台", url: "https://higher.smartedu.cn/" },
       { name: "Coursera", url: "https://www.coursera.org" },
+      { name: "edX", url: "https://www.edx.org" },
+      { name: "MIT OpenCourseWare", url: "https://ocw.mit.edu/" },
       { name: "菜鸟教程", url: "https://www.runoob.com" },
       { name: "MDN", url: "https://developer.mozilla.org" },
       { name: "LeetCode", url: "https://leetcode.cn" },
       { name: "知乎", url: "https://www.zhihu.com" },
       { name: "豆瓣", url: "https://www.douban.com" }
     ]},
-    { name: "生活服务", icon: "🏠", links: [
+    { name: "生活与出行", icon: "🏠", links: [
       { name: "58同城", url: "https://www.58.com" },
       { name: "携程", url: "https://www.ctrip.com" },
       { name: "链家", url: "https://www.lianjia.com" },
       { name: "美团", url: "https://www.meituan.com" },
       { name: "大众点评", url: "https://www.dianping.com" },
       { name: "高德地图", url: "https://ditu.amap.com" },
+      { name: "百度地图", url: "https://map.baidu.com" },
       { name: "12306", url: "https://www.12306.cn" },
       { name: "快递100", url: "https://www.kuaidi100.com" }
     ]},
-    { name: "邮箱", icon: "📧", links: [
+    { name: "邮箱服务", icon: "📧", links: [
       { name: "QQ邮箱", url: "https://mail.qq.com" },
       { name: "163邮箱", url: "https://mail.163.com" },
       { name: "126邮箱", url: "https://mail.126.com" },
       { name: "Gmail", url: "https://mail.google.com" },
       { name: "Outlook", url: "https://outlook.live.com" },
+      { name: "Yahoo Mail", url: "https://mail.yahoo.com" },
       { name: "Foxmail", url: "https://www.foxmail.com" }
     ]},
-    { name: "社区", icon: "💬", links: [
+    { name: "社区与论坛", icon: "💬", links: [
       { name: "百度贴吧", url: "https://tieba.baidu.com" },
       { name: "虎扑", url: "https://www.hupu.com" },
       { name: "NGA", url: "https://bbs.nga.cn" },
       { name: "V2EX", url: "https://www.v2ex.com" },
       { name: "少数派", url: "https://sspai.com" },
-      { name: "吾爱破解", url: "https://www.52pojie.cn" }
+      { name: "吾爱破解", url: "https://www.52pojie.cn" },
+      { name: "Reddit", url: "https://www.reddit.com" }
     ]},
-    { name: "音乐", icon: "🎵", links: [
+    { name: "音乐与音频", icon: "🎵", links: [
       { name: "网易云音乐", url: "https://music.163.com" },
       { name: "QQ音乐", url: "https://y.qq.com" },
       { name: "酷狗音乐", url: "https://www.kugou.com" },
-      { name: "Spotify", url: "https://www.spotify.com" }
+      { name: "Spotify", url: "https://www.spotify.com" },
+      { name: "Apple Music", url: "https://music.apple.com" },
+      { name: "SoundCloud", url: "https://soundcloud.com" }
     ]}
   ]
 };
 
-/* 关键：升级本地存储键名到 v3，避免旧缓存覆盖新默认数据 */
-const dataKey = "clean_nav_360_v3";
+/* 关键：存储键升级到 v4，强制载入新分类与纯新闻名站 */
+const dataKey = "clean_nav_360_v4";
 const passKey = "clean_nav_360_pass";
 const DEFAULT_PASS = "123456";
 
@@ -437,7 +469,7 @@ function render() {
   const app = $("#app");
   let html = "";
 
-  html += `<div class="section-title">🔥 名站推荐 <span class="tag">${data.famous.length} 个</span></div>`;
+  html += `<div class="section-title">🔥 权威新闻媒体 <span class="tag">${data.famous.length} 个</span></div>`;
   html += `<div class="site-grid">`;
   data.famous.forEach((site, idx) => {
     html += `<a class="site-card" href="${escapeHtml(site.url)}" target="_blank" rel="noopener">
@@ -545,7 +577,7 @@ const modal = $("#addModal");
 const mCat = $("#mCat");
 $("#addBtn").onclick = () => {
   if (!editing) return;
-  mCat.innerHTML = `<option value="famous">名站推荐</option>` +
+  mCat.innerHTML = `<option value="famous">新闻名站</option>` +
     data.categories.map((c, i) => `<option value="${i}">${escapeHtml(c.icon + " " + c.name)}</option>`).join("");
   $("#mName").value = ""; $("#mUrl").value = "";
   modal.classList.add("open"); $("#mName").focus();
