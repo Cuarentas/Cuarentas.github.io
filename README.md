@@ -4,7 +4,6 @@
 
 **一个极简、无广告、纯本地的个人网址导航主页**
 
-🌐 在线访问：https://cuarentas.github.io/
 
 ![License](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Pages](https://img.shields.io/badge/GitHub_Pages-Live-22c55e.svg)
@@ -12,7 +11,7 @@
 
 一个极简、无广告、纯本地的个人网址导航主页。支持 18 个分类、260+ 国内外站点、按字数自动排序、多级图标兜底、密码保护管理模式、「我的收藏」临时与永久收藏、书签栏一键收录任意网页，并通过 Cloudflare Worker 同步回 GitHub 仓库。
 
-- 在线地址：https://你的域名/
+- 🌐 在线访问：https://cuarentas.github.io/
 - 源码仓库：https://github.com/Cuarentas/Cuarentas.github.io
 - 静态页面：index.html（单文件，无框架、无构建）
 - 同步数据：links.json
