@@ -4,7 +4,11 @@
 
 🌐 在线访问：https://cuarentas.github.io/
 
+
+![License](https://img.shields.io/badge/License-MIT-blue.svg)
+![Pages](https://img.shields.io/badge/GitHub_Pages-Live-22c55e.svg)
 ---
+
 
 ## ✨ 项目简介
 
