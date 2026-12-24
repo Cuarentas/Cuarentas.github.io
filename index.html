@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>纯净导航 · 无广告主页</title>
+  <title>纯净导航 v6 · 无广告主页</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -36,25 +36,67 @@
       gap: 8px; margin-bottom: 14px; font-size: 19px; font-weight: 800; letter-spacing: .3px;
     }
     .logo-line .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+    .logo-line .ver {
+      font-size: 11px; font-weight: 600; color: var(--accent);
+      background: var(--accent-soft); border: 1px solid #bfdbfe;
+      padding: 1px 7px; border-radius: 99px;
+    }
+
     .search-box {
       display: flex; align-items: center; background: #fff;
       border: 1.5px solid var(--line); border-radius: 14px; padding: 5px;
       box-shadow: var(--shadow); transition: border-color .15s, box-shadow .15s;
+      position: relative;
     }
     .search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
-    .search-box select, .search-box input, .search-box button {
+    .search-box input, .search-box button {
       font: inherit; border: none; outline: none; background: transparent; color: var(--text);
     }
-    .search-box select {
-      padding: 0 10px; border-right: 1px solid var(--line);
-      cursor: pointer; font-size: 13px; color: var(--muted);
-    }
     .search-box input { flex: 1; min-width: 0; padding: 10px 12px; font-size: 15px; }
-    .search-box button {
+    .search-box button.submit-btn {
       padding: 9px 20px; border-radius: 10px; background: var(--accent);
       color: #fff; font-weight: 600; cursor: pointer; font-size: 14px;
     }
-    .search-box button:hover { opacity: .9; }
+    .search-box button.submit-btn:hover { opacity: .9; }
+
+    /* 搜索核心下拉 */
+    .engine-select { position: relative; flex: none; }
+    .engine-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 0 10px; height: 34px; border-right: 1px solid var(--line);
+      cursor: pointer; font-size: 13px; color: var(--text);
+      background: transparent; border-radius: 8px;
+    }
+    .engine-btn:hover { background: #f8fafc; }
+    .engine-btn .caret { color: var(--muted); font-size: 11px; margin-left: 2px; }
+    .engine-menu {
+      position: absolute; top: calc(100% + 8px); left: 0; min-width: 190px;
+      background: #fff; border: 1px solid var(--line); border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(15,23,42,.14); padding: 6px;
+      display: none; z-index: 40; max-height: 330px; overflow-y: auto;
+    }
+    .engine-menu.open { display: block; }
+    .engine-option {
+      display: flex; align-items: center; gap: 8px; width: 100%;
+      padding: 7px 9px; border: none; background: transparent; border-radius: 8px;
+      cursor: pointer; font-size: 13px; color: var(--text); text-align: left;
+    }
+    .engine-option:hover { background: #f1f5f9; }
+    .engine-option.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    /* 图标容器：彩色首字 + 真实 favicon 覆盖，杜绝重影 */
+    .ico {
+      position: relative; width: 20px; height: 20px; border-radius: 6px;
+      display: inline-flex; align-items: center; justify-content: center;
+      overflow: hidden; font-size: 10px; font-weight: 700; color: #fff;
+      flex: none; background: #64748b;
+    }
+    .ico .fallback { line-height: 1; user-select: none; }
+    .ico img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: contain; background: #fff; padding: 1px;
+    }
+    .ico.has-img .fallback { display: none; }
 
     .mode-toggle {
       position: absolute; right: 0; top: 0; border: 1px solid var(--line);
@@ -89,7 +131,6 @@
       padding: 2px 8px; border-radius: 99px;
     }
 
-    /* 名站 8 列 × 2 行 = 16 个新闻媒体铺满 */
     .site-grid {
       display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
       gap: 10px; margin-bottom: 24px;
@@ -111,9 +152,9 @@
 
     .favicon {
       position: relative; width: 26px; height: 26px; border-radius: 7px;
-      background: #f1f5f9; display: inline-flex; align-items: center;
+      background: #e2e8f0; display: inline-flex; align-items: center;
       justify-content: center; overflow: hidden; font-size: 12px;
-      font-weight: 700; color: var(--muted); flex: none;
+      font-weight: 700; color: #475569; flex: none;
     }
     .favicon .fallback { line-height: 1; user-select: none; }
     .favicon img {
@@ -192,17 +233,20 @@
     <div class="header-inner">
       <button class="mode-toggle" id="modeBtn">⚙ 管理模式</button>
       <div class="search-wrap">
-        <div class="logo-line"><span class="dot"></span> 纯净导航</div>
+        <div class="logo-line">
+          <span class="dot"></span> 纯净导航 <span class="ver">v6</span>
+        </div>
         <form class="search-box" id="searchForm">
-          <select id="engine">
-            <option value="baidu">百度</option>
-            <option value="bing">Bing</option>
-            <option value="google">Google</option>
-            <option value="sogou">搜狗</option>
-            <option value="360">360搜索</option>
-          </select>
+          <div class="engine-select" id="engineSelect">
+            <button type="button" class="engine-btn" id="engineBtn">
+              <span class="ico" id="engineCurrentIcon" style="background:#2563eb"><span class="fallback">百</span></span>
+              <span id="engineCurrentName">百度</span>
+              <span class="caret">▾</span>
+            </button>
+            <div class="engine-menu" id="engineMenu"></div>
+          </div>
           <input id="q" placeholder="输入关键词，回车搜索…" autocomplete="off" />
-          <button type="submit">搜索</button>
+          <button type="submit" class="submit-btn">搜索</button>
         </form>
       </div>
     </div>
@@ -275,169 +319,180 @@ const store = {
   set(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
 };
 
+/* 搜索核心（带彩色首字底色 + favicon 增强） */
+const engines = [
+  { id: "baidu",    name: "百度",   host: "www.baidu.com",    color: "#2932e1", url: "https://www.baidu.com/s?wd=" },
+  { id: "bing",     name: "Bing",   host: "www.bing.com",     color: "#008373", url: "https://www.bing.com/search?q=" },
+  { id: "google",   name: "Google", host: "www.google.com",   color: "#ea4335", url: "https://www.google.com/search?q=" },
+  { id: "sogou",    name: "搜狗",   host: "www.sogou.com",    color: "#ff6600", url: "https://www.sogou.com/web?query=" },
+  { id: "360",      name: "360",    host: "www.so.com",       color: "#19b955", url: "https://www.so.com/s?q=" },
+  { id: "zhihu",    name: "知乎",   host: "www.zhihu.com",    color: "#0066ff", url: "https://www.zhihu.com/search?type=content&q=" },
+  { id: "bilibili", name: "B站",    host: "www.bilibili.com", color: "#fb7299", url: "https://search.bilibili.com/all?keyword=" },
+  { id: "weibo",    name: "微博",   host: "weibo.com",        color: "#e6162d", url: "https://s.weibo.com/weibo?q=" },
+  { id: "taobao",   name: "淘宝",   host: "www.taobao.com",   color: "#ff5000", url: "https://s.taobao.com/search?q=" },
+  { id: "github",   name: "GitHub", host: "github.com",       color: "#24292f", url: "https://github.com/search?q=" }
+];
+let currentEngine = localStorage.getItem("clean_nav_360_engine") || "baidu";
+
 const defaultData = {
-  /* 16 个纯新闻资讯大站，铺满名站区域 */
   famous: [
-    { name: "新浪新闻", url: "https://news.sina.com.cn" },
-    { name: "腾讯新闻", url: "https://news.qq.com" },
-    { name: "网易新闻", url: "https://news.163.com" },
     { name: "人民网", url: "https://www.people.com.cn" },
     { name: "新华网", url: "https://www.xinhuanet.com" },
     { name: "央视网", url: "https://www.cctv.com" },
-    { name: "澎湃新闻", url: "https://www.thepaper.cn" },
-    { name: "凤凰网", url: "https://www.ifeng.com" },
-    { name: "今日头条", url: "https://www.toutiao.com" },
     { name: "光明网", url: "https://www.gmw.cn" },
+    { name: "央广网", url: "https://www.cnr.cn" },
+    { name: "财新网", url: "https://www.caixin.com" },
+    { name: "凤凰网", url: "https://www.ifeng.com" },
+    { name: "新浪新闻", url: "https://news.sina.com.cn" },
+    { name: "腾讯新闻", url: "https://news.qq.com" },
+    { name: "网易新闻", url: "https://news.163.com" },
+    { name: "澎湃新闻", url: "https://www.thepaper.cn" },
+    { name: "今日头条", url: "https://www.toutiao.com" },
+    { name: "界面新闻", url: "https://www.jiemian.com" },
     { name: "中国经济网", url: "https://www.ce.cn" },
     { name: "中国新闻网", url: "https://www.chinanews.com.cn" },
-    { name: "界面新闻", url: "https://www.jiemian.com" },
-    { name: "财新网", url: "https://www.caixin.com" },
-    { name: "央广网", url: "https://www.cnr.cn" },
     { name: "观察者网", url: "https://www.guancha.cn" }
   ],
   categories: [
     { name: "即时通讯与社交", icon: "💬", links: [
-      { name: "网页版微信", url: "https://wx.qq.com/" },
-      { name: "微信官网", url: "https://weixin.qq.com/" },
+      { name: "X", url: "https://x.com/" },
       { name: "QQ", url: "https://im.qq.com/" },
-      { name: "X (Twitter)", url: "https://x.com/" },
-      { name: "Instagram", url: "https://www.instagram.com/" },
-      { name: "Messenger", url: "https://www.messenger.com/" },
-      { name: "WhatsApp", url: "https://web.whatsapp.com/" },
-      { name: "Telegram", url: "https://web.telegram.org/" },
       { name: "Signal", url: "https://signal.org/" },
       { name: "Skype", url: "https://www.skype.com/" },
       { name: "Slack", url: "https://slack.com/" },
-      { name: "Discord", url: "https://discord.com/" }
+      { name: "Discord", url: "https://discord.com/" },
+      { name: "Telegram", url: "https://web.telegram.org/" },
+      { name: "WhatsApp", url: "https://web.whatsapp.com/" },
+      { name: "Instagram", url: "https://www.instagram.com/" },
+      { name: "微信官网", url: "https://weixin.qq.com/" },
+      { name: "网页版微信", url: "https://wx.qq.com/" },
+      { name: "Messenger", url: "https://www.messenger.com/" }
     ]},
     { name: "新闻综合与报刊", icon: "📰", links: [
-      { name: "新浪新闻", url: "https://news.sina.com.cn" },
-      { name: "腾讯新闻", url: "https://news.qq.com" },
-      { name: "网易新闻", url: "https://news.163.com" },
       { name: "人民网", url: "https://www.people.com.cn" },
       { name: "新华网", url: "https://www.xinhuanet.com" },
       { name: "央视网", url: "https://www.cctv.com" },
-      { name: "澎湃新闻", url: "https://www.thepaper.cn" },
-      { name: "凤凰网", url: "https://www.ifeng.com" },
-      { name: "今日头条", url: "https://www.toutiao.com" },
       { name: "光明网", url: "https://www.gmw.cn" },
-      { name: "中国经济网", url: "https://www.ce.cn" },
+      { name: "凤凰网", url: "https://www.ifeng.com" },
+      { name: "财新网", url: "https://www.caixin.com" },
+      { name: "新浪新闻", url: "https://news.sina.com.cn" },
+      { name: "腾讯新闻", url: "https://news.qq.com" },
+      { name: "网易新闻", url: "https://news.163.com" },
+      { name: "澎湃新闻", url: "https://www.thepaper.cn" },
+      { name: "今日头条", url: "https://www.toutiao.com" },
       { name: "中国新闻网", url: "https://www.chinanews.com.cn" }
     ]},
     { name: "短视频与直播", icon: "📺", links: [
+      { name: "B站", url: "https://www.bilibili.com" },
       { name: "抖音", url: "https://www.douyin.com" },
       { name: "快手", url: "https://www.kuaishou.com" },
-      { name: "B站", url: "https://www.bilibili.com" },
-      { name: "西瓜视频", url: "https://www.ixigua.com" },
       { name: "A站", url: "https://www.acfun.cn" },
       { name: "斗鱼", url: "https://www.douyu.com" },
       { name: "虎牙", url: "https://www.huya.com" },
-      { name: "YY直播", url: "https://www.yy.com" }
+      { name: "YY直播", url: "https://www.yy.com" },
+      { name: "西瓜视频", url: "https://www.ixigua.com" }
     ]},
     { name: "长视频与影视", icon: "🎬", links: [
-      { name: "爱奇艺", url: "https://www.iqiyi.com" },
-      { name: "腾讯视频", url: "https://v.qq.com" },
       { name: "优酷", url: "https://www.youku.com" },
+      { name: "爱奇艺", url: "https://www.iqiyi.com" },
       { name: "芒果TV", url: "https://www.mgtv.com" },
-      { name: "搜狐视频", url: "https://tv.sohu.com" },
-      { name: "YouTube", url: "https://www.youtube.com" },
       { name: "Netflix", url: "https://www.netflix.com" },
-      { name: "Twitch", url: "https://www.twitch.tv" }
+      { name: "Twitch", url: "https://www.twitch.tv" },
+      { name: "YouTube", url: "https://www.youtube.com" },
+      { name: "腾讯视频", url: "https://v.qq.com" },
+      { name: "搜狐视频", url: "https://tv.sohu.com" }
     ]},
     { name: "购物与电商", icon: "🛒", links: [
       { name: "淘宝", url: "https://www.taobao.com" },
       { name: "京东", url: "https://www.jd.com" },
       { name: "天猫", url: "https://www.tmall.com" },
-      { name: "拼多多", url: "https://www.pinduoduo.com" },
       { name: "苏宁", url: "https://www.suning.com" },
-      { name: "唯品会", url: "https://www.vip.com" },
       { name: "闲鱼", url: "https://www.goofish.com" },
       { name: "得物", url: "https://www.dewu.com" },
-      { name: "小米商城", url: "https://www.mi.com" },
-      { name: "亚马逊", url: "https://www.amazon.cn" }
+      { name: "亚马逊", url: "https://www.amazon.cn" },
+      { name: "唯品会", url: "https://www.vip.com" },
+      { name: "拼多多", url: "https://www.pinduoduo.com" },
+      { name: "小米商城", url: "https://www.mi.com" }
     ]},
     { name: "游戏与电竞", icon: "🎮", links: [
-      { name: "Steam", url: "https://store.steampowered.com" },
-      { name: "Epic Games", url: "https://store.epicgames.com" },
-      { name: "WeGame", url: "https://www.wegame.com.cn" },
       { name: "GOG", url: "https://www.gog.com" },
-      { name: "itch.io", url: "https://itch.io" },
+      { name: "3DM", url: "https://www.3dmgame.com" },
       { name: "4399", url: "https://www.4399.com" },
       { name: "7K7K", url: "https://www.7k7k.com" },
       { name: "TapTap", url: "https://www.taptap.cn" },
+      { name: "WeGame", url: "https://www.wegame.com.cn" },
       { name: "小黑盒", url: "https://www.xiaoheihe.cn" },
       { name: "游民星空", url: "https://www.gamersky.com" },
-      { name: "3DM", url: "https://www.3dmgame.com" }
+      { name: "Epic Games", url: "https://store.epicgames.com" }
     ]},
     { name: "AI工具", icon: "🤖", links: [
-      { name: "DeepSeek", url: "https://chat.deepseek.com" },
-      { name: "ChatGPT", url: "https://chat.openai.com" },
-      { name: "Claude", url: "https://claude.ai" },
-      { name: "Gemini", url: "https://gemini.google.com" },
+      { name: "Grok", url: "https://grok.com/" },
       { name: "Kimi", url: "https://kimi.moonshot.cn" },
       { name: "豆包", url: "https://www.doubao.com" },
+      { name: "Claude", url: "https://claude.ai" },
+      { name: "Gemini", url: "https://gemini.google.com" },
+      { name: "ChatGPT", url: "https://chat.openai.com" },
+      { name: "DeepSeek", url: "https://chat.deepseek.com" },
       { name: "文心一言", url: "https://yiyan.baidu.com" },
       { name: "通义千问", url: "https://tongyi.aliyun.com" },
       { name: "腾讯元宝", url: "https://yuanbao.tencent.com" },
-      { name: "秘塔AI搜索", url: "https://metaso.cn" },
       { name: "Perplexity", url: "https://www.perplexity.ai" },
-      { name: "Grok", url: "https://grok.com/" }
+      { name: "秘塔AI搜索", url: "https://metaso.cn" }
     ]},
     { name: "在线学习与阅读", icon: "📚", links: [
-      { name: "中国大学MOOC", url: "https://www.icourse163.org" },
-      { name: "学堂在线", url: "https://www.xuetangx.com" },
-      { name: "国家高等教育智慧平台", url: "https://higher.smartedu.cn/" },
-      { name: "Coursera", url: "https://www.coursera.org" },
       { name: "edX", url: "https://www.edx.org" },
-      { name: "MIT OpenCourseWare", url: "https://ocw.mit.edu/" },
-      { name: "菜鸟教程", url: "https://www.runoob.com" },
       { name: "MDN", url: "https://developer.mozilla.org" },
-      { name: "LeetCode", url: "https://leetcode.cn" },
+      { name: "豆瓣", url: "https://www.douban.com" },
       { name: "知乎", url: "https://www.zhihu.com" },
-      { name: "豆瓣", url: "https://www.douban.com" }
+      { name: "菜鸟教程", url: "https://www.runoob.com" },
+      { name: "学堂在线", url: "https://www.xuetangx.com" },
+      { name: "LeetCode", url: "https://leetcode.cn" },
+      { name: "Coursera", url: "https://www.coursera.org" },
+      { name: "中国大学MOOC", url: "https://www.icourse163.org" },
+      { name: "MIT OpenCourseWare", url: "https://ocw.mit.edu/" },
+      { name: "国家高等教育智慧平台", url: "https://higher.smartedu.cn/" }
     ]},
     { name: "生活与出行", icon: "🏠", links: [
-      { name: "58同城", url: "https://www.58.com" },
+      { name: "美团", url: "https://www.meituan.com" },
       { name: "携程", url: "https://www.ctrip.com" },
       { name: "链家", url: "https://www.lianjia.com" },
-      { name: "美团", url: "https://www.meituan.com" },
-      { name: "大众点评", url: "https://www.dianping.com" },
+      { name: "12306", url: "https://www.12306.cn" },
+      { name: "58同城", url: "https://www.58.com" },
+      { name: "快递100", url: "https://www.kuaidi100.com" },
       { name: "高德地图", url: "https://ditu.amap.com" },
       { name: "百度地图", url: "https://map.baidu.com" },
-      { name: "12306", url: "https://www.12306.cn" },
-      { name: "快递100", url: "https://www.kuaidi100.com" }
+      { name: "大众点评", url: "https://www.dianping.com" }
     ]},
     { name: "邮箱服务", icon: "📧", links: [
       { name: "QQ邮箱", url: "https://mail.qq.com" },
+      { name: "Gmail", url: "https://mail.google.com" },
       { name: "163邮箱", url: "https://mail.163.com" },
       { name: "126邮箱", url: "https://mail.126.com" },
-      { name: "Gmail", url: "https://mail.google.com" },
       { name: "Outlook", url: "https://outlook.live.com" },
-      { name: "Yahoo Mail", url: "https://mail.yahoo.com" },
-      { name: "Foxmail", url: "https://www.foxmail.com" }
+      { name: "Foxmail", url: "https://www.foxmail.com" },
+      { name: "Yahoo Mail", url: "https://mail.yahoo.com" }
     ]},
-    { name: "社区与论坛", icon: "💬", links: [
-      { name: "百度贴吧", url: "https://tieba.baidu.com" },
-      { name: "虎扑", url: "https://www.hupu.com" },
+    { name: "社区与论坛", icon: "🗣️", links: [
       { name: "NGA", url: "https://bbs.nga.cn" },
+      { name: "虎扑", url: "https://www.hupu.com" },
       { name: "V2EX", url: "https://www.v2ex.com" },
+      { name: "Reddit", url: "https://www.reddit.com" },
       { name: "少数派", url: "https://sspai.com" },
-      { name: "吾爱破解", url: "https://www.52pojie.cn" },
-      { name: "Reddit", url: "https://www.reddit.com" }
+      { name: "百度贴吧", url: "https://tieba.baidu.com" },
+      { name: "吾爱破解", url: "https://www.52pojie.cn" }
     ]},
     { name: "音乐与音频", icon: "🎵", links: [
-      { name: "网易云音乐", url: "https://music.163.com" },
       { name: "QQ音乐", url: "https://y.qq.com" },
-      { name: "酷狗音乐", url: "https://www.kugou.com" },
       { name: "Spotify", url: "https://www.spotify.com" },
+      { name: "酷狗音乐", url: "https://www.kugou.com" },
+      { name: "SoundCloud", url: "https://soundcloud.com" },
       { name: "Apple Music", url: "https://music.apple.com" },
-      { name: "SoundCloud", url: "https://soundcloud.com" }
+      { name: "网易云音乐", url: "https://music.163.com" }
     ]}
   ]
 };
 
-/* 关键：存储键升级到 v4，强制载入新分类与纯新闻名站 */
-const dataKey = "clean_nav_360_v4";
+const dataKey = "clean_nav_360_v6";
 const passKey = "clean_nav_360_pass";
 const DEFAULT_PASS = "123456";
 
@@ -454,19 +509,78 @@ function escapeHtml(s = "") {
 function hostOf(url) {
   try { return new URL(url).hostname; } catch { return ""; }
 }
-function faviconHtml(url, name) {
-  const host = hostOf(url);
+function charLen(s = "") {
+  return Array.from(String(s).trim()).length;
+}
+/* 按字符数从少到多排序；字数相同按中文/字母排序 */
+function sortByLength(list) {
+  return list.sort((a, b) => {
+    const la = charLen(a.name);
+    const lb = charLen(b.name);
+    if (la !== lb) return la - lb;
+    return String(a.name || "").localeCompare(String(b.name || ""), "zh-CN");
+  });
+}
+
+function icoHtml(host, name, color = "#64748b", cls = "ico") {
   const initial = escapeHtml((name || host || "?").slice(0, 1).toUpperCase());
   const img = host
     ? `<img src="https://icons.duckduckgo.com/ip3/${host}.ico" alt="" loading="lazy"
          onload="this.parentElement.classList.add('has-img')"
          onerror="this.remove()">`
     : "";
-  return `<span class="favicon"><span class="fallback">${initial}</span>${img}</span>`;
+  return `<span class="${cls}" style="background:${color}"><span class="fallback">${initial}</span>${img}</span>`;
 }
+function faviconHtml(url, name) {
+  const host = hostOf(url);
+  return icoHtml(host, name, "#cbd5e1", "favicon");
+}
+
+/* 搜索核心渲染 */
+function renderEngineSelect() {
+  const cur = engines.find(e => e.id === currentEngine) || engines[0];
+
+  const iconEl = $("#engineCurrentIcon");
+  iconEl.style.background = cur.color;
+  iconEl.innerHTML = `<span class="fallback">${escapeHtml(cur.name.slice(0, 1))}</span>
+    <img src="https://icons.duckduckgo.com/ip3/${cur.host}.ico" alt=""
+         onload="this.parentElement.classList.add('has-img')"
+         onerror="this.remove()">`;
+  $("#engineCurrentName").textContent = cur.name;
+
+  $("#engineMenu").innerHTML = engines.map(e => `
+    <button type="button" class="engine-option ${e.id === currentEngine ? "active" : ""}" data-id="${e.id}">
+      ${icoHtml(e.host, e.name, e.color, "ico")}
+      <span>${escapeHtml(e.name)}</span>
+    </button>
+  `).join("");
+
+  $("#engineMenu").querySelectorAll(".engine-option").forEach(btn => {
+    btn.onclick = (ev) => {
+      ev.stopPropagation();
+      currentEngine = btn.dataset.id;
+      localStorage.setItem("clean_nav_360_engine", currentEngine);
+      renderEngineSelect();
+      $("#engineMenu").classList.remove("open");
+    };
+  });
+}
+
+$("#engineBtn").onclick = (e) => {
+  e.stopPropagation();
+  $("#engineMenu").classList.toggle("open");
+};
+document.addEventListener("click", () => {
+  $("#engineMenu").classList.remove("open");
+});
 
 function render() {
   const app = $("#app");
+
+  /* 渲染前按字数排序 */
+  sortByLength(data.famous);
+  data.categories.forEach(cat => sortByLength(cat.links));
+
   let html = "";
 
   html += `<div class="section-title">🔥 权威新闻媒体 <span class="tag">${data.famous.length} 个</span></div>`;
@@ -480,7 +594,7 @@ function render() {
   });
   html += `</div>`;
 
-  html += `<div class="section-title">🗂 分类导航</div>`;
+  html += `<div class="section-title">🗂 分类导航 <span class="tag">按字数由少到多</span></div>`;
   html += `<div class="categories-grid">`;
   data.categories.forEach((cat, ci) => {
     html += `<div class="category-block">
@@ -547,14 +661,12 @@ $("#passOk").onclick = () => {
 passInput.onkeydown = (e) => { if (e.key === "Enter") $("#passOk").click(); };
 $("#doneEditBtn").onclick = exitEditing;
 
-/* 恢复默认 */
 $("#resetDefaultBtn").onclick = () => {
   if (!confirm("确定恢复默认数据吗？")) return;
   data = JSON.parse(JSON.stringify(defaultData));
   saveData(); render();
 };
 
-/* 修改密码 */
 const changePassModal = $("#changePassModal");
 const newPassInput = $("#newPassInput");
 const newPassError = $("#newPassError");
@@ -601,14 +713,8 @@ $("#searchForm").onsubmit = (e) => {
   e.preventDefault();
   const q = $("#q").value.trim();
   if (!q) return;
-  const engines = {
-    baidu: "https://www.baidu.com/s?wd=",
-    bing: "https://www.bing.com/search?q=",
-    google: "https://www.google.com/search?q=",
-    sogou: "https://www.sogou.com/web?query=",
-    "360": "https://www.so.com/s?q="
-  };
-  location.href = engines[$("#engine").value] + encodeURIComponent(q);
+  const cur = engines.find(x => x.id === currentEngine) || engines[0];
+  location.href = cur.url + encodeURIComponent(q);
 };
 
 /* 导入导出 */
@@ -634,6 +740,7 @@ $("#importInput").onchange = (e) => {
   reader.readAsText(file);
 };
 
+renderEngineSelect();
 render();
 </script>
 </body>
