@@ -256,6 +256,8 @@
         <label style="border:1px solid #fdba74;background:#fff;padding:5px 10px;border-radius:8px;cursor:pointer;">
           导入 JSON<input id="importInput" type="file" accept="application/json" hidden />
         </label>
+        <button id="pushGithubBtn">☁ 同步到 GitHub</button>
+        <button id="pullGithubBtn">⬇ 从 GitHub 拉取</button>
         <button id="resetDefaultBtn">恢复默认</button>
         <button id="changePassBtn">修改密码</button>
         <button id="doneEditBtn">完成并退出</button>
@@ -823,6 +825,69 @@ $("#importInput").onchange = (e) => {
   };
   reader.readAsText(file);
 };
+
+/* ================= GitHub 同步 ================= */
+const SYNC_WORKER_URL = "https://gerenzhuye.xiaohuaxan.workers.dev/"; // 换成你的 Worker 地址
+const SYNC_KEY = "xiaohuaxan"; // 第 3 步设置的 AUTH_KEY
+
+async function pushToGithub() {
+  if (!editing) return;
+  if (!SYNC_WORKER_URL || SYNC_WORKER_URL.includes("https://gerenzhuye.xiaohuaxan.workers.dev/")) {
+    return alert("请先在代码里填入你的 Worker 地址");
+  }
+  const ok = confirm("将当前页面数据覆盖写入仓库的 links.json，确定？");
+  if (!ok) return;
+
+  try {
+    const res = await fetch(SYNC_WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        key: SYNC_KEY,
+        path: "links.json",
+        data: data,
+      }),
+    });
+    if (res.ok) {
+      alert("已同步到 GitHub 仓库 ✓");
+    } else {
+      const text = await res.text();
+      alert("同步失败：" + res.status + " " + text);
+    }
+  } catch (e) {
+    alert("同步请求失败：" + e.message);
+  }
+}
+
+async function pullFromGithub() {
+  if (!editing) return;
+  if (!SYNC_WORKER_URL || SYNC_WORKER_URL.includes("https://gerenzhuye.xiaohuaxan.workers.dev/")) {
+    return alert("请先在代码里填入你的 Worker 地址");
+  }
+  const ok = confirm("从仓库 links.json 拉取数据，将覆盖当前浏览器本地数据，确定？");
+  if (!ok) return;
+
+  try {
+    const url = `https://raw.githubusercontent.com/Cuarentas/Cuarentas.github.io/main/links.json?t=${Date.now()}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("拉取失败 " + res.status);
+    const remote = await res.json();
+    if (remote.famous && remote.categories) {
+      data = remote;
+      saveData();
+      render();
+      alert("已从 GitHub 拉取最新数据 ✓");
+    } else {
+      alert("远端 links.json 格式不正确");
+    }
+  } catch (e) {
+    alert("拉取失败：" + e.message);
+  }
+}
+
+$("#pushGithubBtn").onclick = pushToGithub;
+$("#pullGithubBtn").onclick = pullFromGithub;
+
 
 renderEngineSelect();
 render();
