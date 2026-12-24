@@ -1,2 +1,9 @@
+# 纯净导航 · Clean Nav
+# 允许所有搜索引擎抓取主页，但禁止抓取带参数的重复路径
+
 User-agent: *
 Allow: /
+Disallow: /*?
+
+# 可选：声明站点地图（如果以后添加 sitemap.xml）
+# Sitemap: https://cuarentas.github.io/sitemap.xml
