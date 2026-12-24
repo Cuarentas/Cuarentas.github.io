@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <style>
+      .font { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .title { font-size: 20px; font-weight: 800; fill: #1e293b; }
+      .sec { font-size: 15px; font-weight: 700; fill: #1e293b; }
+      .tag { font-size: 11px; fill: #64748b; }
+      .name { font-size: 13px; font-weight: 600; fill: #1e293b; }
+      .chip { font-size: 12.5px; font-weight: 500; fill: #1e293b; }
+      .ph { font-size: 15px; fill: #94a3b8; }
+      .btn { font-size: 14px; font-weight: 700; fill: #ffffff; }
+      .ico { font-size: 11px; font-weight: 800; fill: #ffffff; text-anchor: middle; dominant-baseline: central; }
+    </style>
+  </defs>
+
+  <!-- 页面背景 -->
+  <rect width="1200" height="680" fill="#f4f6f9"/>
+
+  <!-- 顶部搜索区 -->
+  <rect width="1200" height="132" fill="#ffffff"/>
+  <line x1="0" y1="132" x2="1200" y2="132" stroke="#e2e8f0"/>
+
+  <!-- Logo -->
+  <circle cx="548" cy="36" r="5" fill="#2563eb"/>
+  <text x="562" y="42" class="font title">纯净导航</text>
+
+  <!-- 搜索框 -->
+  <rect x="320" y="66" width="560" height="46" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="330" y="80" width="18" height="18" rx="5" fill="#2932e1"/>
+  <text x="339" y="94" class="font ico">百</text>
+  <text x="356" y="95" class="font" font-size="13" fill="#1e293b" font-weight="600">百度</text>
+  <path d="M392 90 l4 4 l4 -4" stroke="#64748b" stroke-width="1.5" fill="none"/>
+  <line x1="414" y1="76" x2="414" y2="102" stroke="#e2e8f0"/>
+  <text x="428" y="96" class="font ph">输入关键词，回车搜索…</text>
+  <rect x="776" y="72" width="96" height="34" rx="10" fill="#2563eb"/>
+  <text x="824" y="94" class="font btn" text-anchor="middle">搜索</text>
+
+  <!-- 名站推荐标题 -->
+  <text x="80" y="170" class="font sec">🔥 权威新闻媒体</text>
+  <rect x="230" y="156" width="48" height="20" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="254" y="170" class="font tag" text-anchor="middle">16 个</text>
+
+  <!-- 16 个新闻媒体：第一排 8 个（3字） -->
+  <g filter="url(#shadow)">
+    <!-- row 1 -->
+    <g transform="translate(80,188)">
+      <rect width="124" height="42" rx="12" fill="#fff" stroke="#e2e8f0"/>
+      <rect x="10" y="9" width="24" height="24" rx="6" fill="#1d4ed8"/><text x="22" y="21" class="font ico">财</text>
+      <text x="42" y="26" class="font name">财新网</text>
+    </g>
+    <g transform="translate(214,188)">
+      <rect width="124" height="42" rx="12" fill="#fff" stroke="#e2e8f0"/>
+      <rect x="10" y="9" width="24" height="24" rx="6" fill="#dc2626"/><text x="22" y="21" class="font ico">凤</text>
+      <text x="42" y="26" class="font name">凤凰网</text>
+    </g>
+    <g transform="translate(348,188)">
+      <rect width="124" height="42" rx="12" fill="#fff" stroke="#e2e8f0"/>
+      <rect x="10" y="9" width="24" height="24" rx="6" fill="#b91c1c"/><text x="22" y="21" class="font ico">光</text>
+      <text x="42" y="26" class="font name">光明网</text>
+    </g>
+    <g transform="translate(482,188)">
+      <rect width="124" height="42" rx="12" fill="#fff" stroke="#e2e8f0"/>
+      <rect x="10" y="9" width="24" height="24" rx="6" fill="#dc2626"/><text x="22" y="21" class="font ico">人</text>
+      <text x="42" y="26" class="font name">人民网</text>
+    </g>
+    <g transform="translate(616,188)">
+      <rect width="124" height="42" rx="12" fill="#fff" stroke="#e2e8f0"/>
+      <rect x="10" y="9" width="24" height="24" rx="6" fill="#1e40af"/><text x="22" y="21" class="font ico">新</text>
+      <text x="42" y="26" class="font name">新华网</text>
+    </g>
+    <g transform="translate(750,188)">
+      <rect width="124" height="42" rx="12" fill="#fff" stroke="#e2e8f0"/>
+      <rect x="10" y="9" width="24" height="24" rx="6" fill="#dc2626"/><text x="22" y="21" class="font ico">央</text>
+      <text x="42" y="26" class="font name">央广网</text>
+    </g>
+    <g transform="translate(884,188)">
+      <rect width="124" height="42" rx="12" fill="#fff" stroke="#e2e8f0"/>
+      <rect x="10" y="9" width="24" height="24" rx="6" fill="#b91c1c"/><text x="22" y="21" class="font ico">C</text>
+      <text x="42" y="26" class="font name">央视网</text>
+    </g>
+    <g transform="translate(1018,188)">
+      <rect width="124" height="42" rx="12" fill="#fff" stroke="#e2e8f0"/>
+      <rect x="10" y="9" width="24" height="24" rx="6" fill="#dc2626"/><text x="22" y="21" class="font ico">观</text>
+      <text x="42" y="26" class="font name">观察者网</text>
+    </g>
+
+    <!-- row 2 (4字) -->
+    <g transform="translate(80,240)">
+      <rect width="124" height="42" rx="12" fill="#fff" stroke="#e2e8f0"/>
+      <rect x="10" y="9" width="24" height="24" rx="6" fill="#ea580c"/><text x="22" y="21" class="font ico">界</text>
+      <text x="40" y="26" class="font name">界面新闻</text>
+    </g>
+    <g transform="translate(214,240)">
+      <rect width="124" height="42" rx="12" fill="#fff" stroke="#e2e8f0"/>
+      <rect x="10" y="9" width="24" height="24" rx="6" fill="#ef4444"/><text x="22" y="21" class="font ico">头</text>
+      <text x="40" y="26" class="font name">今日头条</text>
+    </g>
+    <g transform="translate(348,240)">
+      <rect width="124" height="42" rx="12" fill="#fff" stroke="#e2e8f0"/>
+      <rect x="10" y="9" width="24" height="24" rx="6" fill="#334155"/><text x="22" y="21" class="font ico">澎</text>
+      <text x="40" y="26" class="font name">澎湃新闻</text>
+    </g>
+    <g transform="translate(482,240)">
+      <rect width="124" height="42" rx="12" fill="#fff" stroke="#e2e8f0"/>
+      <rect x="10" y="9" width="24" height="24" rx="6" fill="#2563eb"/><text x="22" y="21" class="font ico">腾</text>
+      <text x="40" y="26" class="font name">腾讯新闻</text>
+    </g>
+    <g transform="translate(616,240)">
+      <rect width="124" height="42" rx="12" fill="#fff" stroke="#e2e8f0"/>
+      <rect x="10" y="9" width="24" height="24" rx="6" fill="#dc2626"/><text x="22" y="21" class="font ico">网</text>
+      <text x="40" y="26" class="font name">网易新闻</text>
+    </g>
+    <g transform="translate(750,240)">
+      <rect width="124" height="42" rx="12" fill="#fff" stroke="#e2e8f0"/>
+      <rect x="10" y="9" width="24" height="24" rx="6" fill="#e11d48"/><text x="22" y="21" class="font ico">新</text>
+      <text x="40" y="26" class="font name">新浪新闻</text>
+    </g>
+    <g transform="translate(884,240)">
+      <rect width="124" height="42" rx="12" fill="#fff" stroke="#e2e8f0"/>
+      <rect x="10" y="9" width="24" height="24" rx="6" fill="#7f1d1d"/><text x="22" y="21" class="font ico">经</text>
+      <text x="36" y="26" class="font name" font-size="11.5">中国经济网</text>
+    </g>
+    <g transform="translate(1018,240)">
+      <rect width="124" height="42" rx="12" fill="#fff" stroke="#e2e8f0"/>
+      <rect x="10" y="9" width="24" height="24" rx="6" fill="#b91c1c"/><text x="22" y="21" class="font ico">中</text>
+      <text x="36" y="26" class="font name" font-size="11.5">中国新闻网</text>
+    </g>
+  </g>
+
+  <!-- 分类导航标题 -->
+  <text x="80" y="322" class="font sec">🗂 分类导航</text>
+  <rect x="182" y="308" width="98" height="20" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="231" y="322" class="font tag" text-anchor="middle">按字数由少到多</text>
+
+  <!-- 左分类卡片：即时通讯与社交 -->
+  <g transform="translate(80,342)">
+    <rect width="516" height="150" rx="14" fill="#fff" stroke="#e2e8f0" filter="url(#shadow)"/>
+    <text x="16" y="28" class="font sec" font-size="14">💬 即时通讯与社交</text>
+    <text x="156" y="28" class="font tag">12</text>
+
+    <!-- 第一行：X QQ 微信官网 网页版微信 Skype Slack -->
+    <g transform="translate(16,46)">
+      <rect width="46" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#111827"/><text x="15" y="15" class="font ico">X</text><text x="28" y="20" class="font chip">X</text>
+    </g>
+    <g transform="translate(68,46)">
+      <rect width="54" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#1e293b"/><text x="15" y="15" class="font ico">Q</text><text x="28" y="20" class="font chip">QQ</text>
+    </g>
+    <g transform="translate(128,46)">
+      <rect width="84" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#22c55e"/><text x="15" y="15" class="font ico">微</text><text x="28" y="20" class="font chip">微信官网</text>
+    </g>
+    <g transform="translate(218,46)">
+      <rect width="98" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#16a34a"/><text x="15" y="15" class="font ico">微</text><text x="28" y="20" class="font chip">网页版微信</text>
+    </g>
+    <g transform="translate(322,46)">
+      <rect width="68" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#0284c7"/><text x="15" y="15" class="font ico">S</text><text x="28" y="20" class="font chip">Skype</text>
+    </g>
+    <g transform="translate(396,46)">
+      <rect width="60" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#4a154b"/><text x="15" y="15" class="font ico">#</text><text x="28" y="20" class="font chip">Slack</text>
+    </g>
+
+    <!-- 第二行 -->
+    <g transform="translate(16,84)">
+      <rect width="68" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#3b82f6"/><text x="15" y="15" class="font ico">S</text><text x="28" y="20" class="font chip">Signal</text>
+    </g>
+    <g transform="translate(90,84)">
+      <rect width="74" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#5865f2"/><text x="15" y="15" class="font ico">D</text><text x="28" y="20" class="font chip">Discord</text>
+    </g>
+    <g transform="translate(170,84)">
+      <rect width="82" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#229ed9"/><text x="15" y="15" class="font ico">T</text><text x="28" y="20" class="font chip">Telegram</text>
+    </g>
+    <g transform="translate(258,84)">
+      <rect width="88" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#25d366"/><text x="15" y="15" class="font ico">W</text><text x="28" y="20" class="font chip">WhatsApp</text>
+    </g>
+    <g transform="translate(352,84)">
+      <rect width="90" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#e1306c"/><text x="15" y="15" class="font ico">I</text><text x="28" y="20" class="font chip">Instagram</text>
+    </g>
+
+    <!-- 第三行 -->
+    <g transform="translate(16,122)">
+      <rect width="92" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#0084ff"/><text x="15" y="15" class="font ico">M</text><text x="28" y="20" class="font chip">Messenger</text>
+    </g>
+  </g>
+
+  <!-- 右分类卡片：新闻综合与报刊 -->
+  <g transform="translate(612,342)">
+    <rect width="508" height="150" rx="14" fill="#fff" stroke="#e2e8f0" filter="url(#shadow)"/>
+    <text x="16" y="28" class="font sec" font-size="14">📰 新闻综合与报刊</text>
+    <text x="168" y="28" class="font tag">12</text>
+
+    <g transform="translate(16,46)">
+      <rect width="70" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#1d4ed8"/><text x="15" y="15" class="font ico">财</text><text x="28" y="20" class="font chip">财新网</text>
+    </g>
+    <g transform="translate(92,46)">
+      <rect width="70" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#dc2626"/><text x="15" y="15" class="font ico">凤</text><text x="28" y="20" class="font chip">凤凰网</text>
+    </g>
+    <g transform="translate(168,46)">
+      <rect width="70" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#b91c1c"/><text x="15" y="15" class="font ico">光</text><text x="28" y="20" class="font chip">光明网</text>
+    </g>
+    <g transform="translate(244,46)">
+      <rect width="70" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#dc2626"/><text x="15" y="15" class="font ico">人</text><text x="28" y="20" class="font chip">人民网</text>
+    </g>
+    <g transform="translate(320,46)">
+      <rect width="70" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#1e40af"/><text x="15" y="15" class="font ico">新</text><text x="28" y="20" class="font chip">新华网</text>
+    </g>
+    <g transform="translate(396,46)">
+      <rect width="70" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#b91c1c"/><text x="15" y="15" class="font ico">央</text><text x="28" y="20" class="font chip">央视网</text>
+    </g>
+
+    <g transform="translate(16,84)">
+      <rect width="82" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#ef4444"/><text x="15" y="15" class="font ico">头</text><text x="28" y="20" class="font chip">今日头条</text>
+    </g>
+    <g transform="translate(104,84)">
+      <rect width="82" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#334155"/><text x="15" y="15" class="font ico">澎</text><text x="28" y="20" class="font chip">澎湃新闻</text>
+    </g>
+    <g transform="translate(192,84)">
+      <rect width="82" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#2563eb"/><text x="15" y="15" class="font ico">腾</text><text x="28" y="20" class="font chip">腾讯新闻</text>
+    </g>
+    <g transform="translate(280,84)">
+      <rect width="82" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#dc2626"/><text x="15" y="15" class="font ico">网</text><text x="28" y="20" class="font chip">网易新闻</text>
+    </g>
+    <g transform="translate(368,84)">
+      <rect width="82" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#e11d48"/><text x="15" y="15" class="font ico">新</text><text x="28" y="20" class="font chip">新浪新闻</text>
+    </g>
+
+    <g transform="translate(16,122)">
+      <rect width="92" height="30" rx="9" fill="#f8fafc" stroke="#e2e8f0"/><rect x="6" y="6" width="18" height="18" rx="5" fill="#b91c1c"/><text x="15" y="15" class="font ico">中</text><text x="28" y="20" class="font chip">中国新闻网</text>
+    </g>
+  </g>
+
+  <!-- 底部露出下一排卡片顶部 -->
+  <g transform="translate(80,508)">
+    <rect width="516" height="150" rx="14" fill="#fff" stroke="#e2e8f0" filter="url(#shadow)"/>
+    <text x="16" y="28" class="font sec" font-size="14">📺 短视频与直播</text>
+    <text x="142" y="28" class="font tag">8</text>
+  </g>
+  <g transform="translate(612,508)">
+    <rect width="508" height="150" rx="14" fill="#fff" stroke="#e2e8f0" filter="url(#shadow)"/>
+    <text x="16" y="28" class="font sec" font-size="14">🎬 长视频与影视</text>
+    <text x="142" y="28" class="font tag">8</text>
+  </g>
+</svg>
