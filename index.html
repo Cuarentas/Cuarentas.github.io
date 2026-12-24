@@ -3,400 +3,353 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Glass Home · 干净主页</title>
-  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+  <title>我的收藏 · 导航</title>
   <style>
     :root {
-      --glass: rgba(255, 255, 255, 0.58);
-      --glass-strong: rgba(255, 255, 255, 0.76);
-      --border: rgba(255, 255, 255, 0.7);
-      --text: #1c1f26;
-      --muted: #5f6b7a;
+      --bg: #f5f6f8;
+      --panel: #ffffff;
+      --sidebar: #fbfbfc;
+      --text: #1d2129;
+      --muted: #6b7280;
+      --line: #e8eaed;
       --accent: #2563eb;
-      --shadow: 0 18px 50px rgba(31, 41, 55, 0.14);
-      --radius: 22px;
-      --bg1: #dfe9f5;
-      --bg2: #f4e7f0;
-      --bg3: #e8f3ec;
+      --accent-soft: #eff4ff;
+      --radius: 18px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, .04);
     }
-    body.dark {
-      --glass: rgba(22, 26, 33, 0.62);
-      --glass-strong: rgba(28, 33, 42, 0.8);
-      --border: rgba(255, 255, 255, 0.12);
-      --text: #eef1f5;
-      --muted: #9ca7b6;
-      --accent: #8fb4ff;
-      --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
-      --bg1: #10151d;
-      --bg2: #1a1420;
-      --bg3: #0f1a17;
-    }
+
     * { box-sizing: border-box; }
+    html, body { height: 100%; }
     body {
       margin: 0;
-      min-height: 100vh;
-      font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      background: var(--bg);
       color: var(--text);
-      background:
-        radial-gradient(900px 600px at 12% 10%, var(--bg1), transparent 60%),
-        radial-gradient(800px 600px at 88% 18%, var(--bg2), transparent 58%),
-        radial-gradient(900px 700px at 50% 100%, var(--bg3), transparent 62%),
-        #f7f8fa;
-      background-attachment: fixed;
-      padding: 18px;
-    }
-    body.dark { background-color: #0b0f14; }
-    .wrap { max-width: 1380px; margin: 0 auto; }
-
-    .toolbar {
       display: flex;
-      flex-wrap: wrap;
+      overflow: hidden;
+    }
+
+    /* ===== 侧边栏 ===== */
+    .sidebar {
+      width: 248px;
+      flex: none;
+      background: var(--sidebar);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      overflow-y: auto;
+    }
+    .brand {
+      font-size: 18px;
+      font-weight: 800;
+      padding: 6px 10px 18px;
+      letter-spacing: .3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-item {
+      display: flex;
       align-items: center;
       gap: 10px;
-      padding: 12px 16px;
-      border-radius: var(--radius);
-      background: var(--glass);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
-    }
-    .toolbar .brand { font-weight: 700; letter-spacing: .3px; margin-right: auto; }
-    .toolbar button, .toolbar label {
-      border: 1px solid var(--border);
-      background: var(--glass-strong);
-      color: var(--text);
-      padding: 8px 12px;
+      padding: 10px 12px;
       border-radius: 12px;
       cursor: pointer;
-      font: inherit;
-      font-size: 13px;
-      backdrop-filter: blur(10px);
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 2px;
+      transition: background .15s;
     }
-    .toolbar button:hover { border-color: var(--accent); }
+    .nav-item:hover { background: #f0f2f5; }
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .nav-item .icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #f0f2f5;
+      font-size: 14px;
+      flex: none;
+    }
+    .nav-item.active .icon { background: #dbe8ff; }
+    .nav-item .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nav-item .count {
+      font-size: 12px;
+      color: var(--muted);
+      background: #eef0f3;
+      padding: 1px 8px;
+      border-radius: 99px;
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-item.active .count { background: #fff; color: var(--accent); }
 
+    /* ===== 主区域 ===== */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .topbar {
+      height: 64px;
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 24px;
+      gap: 12px;
+      position: relative;
+    }
+    .search-box {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 7px 12px;
+      box-shadow: var(--shadow);
+    }
+    .search-box select, .search-box input {
+      border: none;
+      outline: none;
+      background: transparent;
+      font: inherit;
+      color: var(--text);
+    }
+    .search-box select {
+      font-size: 13px;
+      color: var(--muted);
+      border-right: 1px solid var(--line);
+      padding-right: 10px;
+      cursor: pointer;
+    }
+    .search-box input {
+      flex: 1;
+      font-size: 14px;
+      padding: 6px 4px;
+    }
+    .top-actions {
+      position: absolute;
+      right: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      gap: 8px;
+    }
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color .15s, color .15s;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 28px 48px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 12px;
+    }
+    .section-title h2 {
+      font-size: 17px;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title .sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .clear-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .clear-btn:hover { background: #eef0f3; }
+
+    /* ===== 卡片网格 ===== */
     .grid {
       display: grid;
-      grid-template-columns: repeat(12, 1fr);
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 14px;
     }
     .card {
-      background: var(--glass);
-      border: 1px solid var(--border);
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 14px;
+      background: var(--panel);
+      border: 1px solid var(--line);
       border-radius: var(--radius);
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      text-decoration: none;
+      color: var(--text);
       box-shadow: var(--shadow);
-      padding: 16px;
-    }
-    .card h3 {
-      margin: 0 0 10px;
-      font-size: 13px;
-      font-weight: 650;
-      color: var(--muted);
-      letter-spacing: .4px;
-      text-transform: uppercase;
-    }
-
-    /* 各模块占位 */
-    .weather { grid-column: span 4; }
-    .calendar { grid-column: span 4; }
-    .countdown { grid-column: span 4; }
-    .todo { grid-column: span 4; }
-    .memo { grid-column: span 4; }
-    .hot { grid-column: span 4; }
-    .links { grid-column: span 12; }
-    .ai { grid-column: span 12; }
-
-    @media (max-width: 980px) {
-      .weather, .calendar, .countdown, .todo, .memo, .hot { grid-column: span 6; }
-    }
-    @media (max-width: 640px) {
-      .weather, .calendar, .countdown, .todo, .memo, .hot { grid-column: span 12; }
-    }
-
-    .weather-row { display: flex; align-items: center; gap: 14px; }
-    .temp { font-size: 34px; font-weight: 700; line-height: 1; }
-    .weather-meta { font-size: 12px; color: var(--muted); line-height: 1.6; }
-    .city-btn {
-      background: transparent;
-      border: 1px dashed var(--border);
-      color: var(--muted);
-      border-radius: 8px;
-      padding: 2px 8px;
-      font-size: 11px;
-      cursor: pointer;
-      margin-top: 6px;
-    }
-
-    .calendar-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 12px; }
-    .calendar-week .dow { color: var(--muted); font-size: 11px; padding-bottom: 4px; }
-    .calendar-day {
-      padding: 6px 0;
-      border-radius: 8px;
-      color: var(--text);
-    }
-    .calendar-day.today { background: var(--accent); color: #fff; font-weight: 700; }
-    .calendar-day.other { opacity: .35; }
-
-    .cd-inputs { display: flex; flex-direction: column; gap: 8px; }
-    .cd-inputs input {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--glass-strong);
-      color: var(--text);
-      font: inherit;
-      outline: none;
-    }
-    .cd-result { font-size: 22px; font-weight: 700; margin-top: 8px; }
-    .cd-result small { font-size: 12px; font-weight: 400; color: var(--muted); }
-
-    .list { display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow: auto; }
-    .list-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      padding: 6px 8px;
-      border-radius: 10px;
-      background: var(--glass-strong);
-    }
-    .list-item.done span { text-decoration: line-through; opacity: .5; }
-    .list-item input[type="checkbox"] { accent-color: var(--accent); }
-    .list-item .del {
-      margin-left: auto;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 14px;
-    }
-    .add-row { display: flex; gap: 6px; margin-top: 8px; }
-    .add-row input {
-      flex: 1;
+      transition: transform .15s, border-color .15s, box-shadow .15s;
       min-width: 0;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--glass-strong);
-      color: var(--text);
-      font: inherit;
-      outline: none;
     }
-    .add-row button {
-      border: none;
-      border-radius: 10px;
-      background: var(--accent);
-      color: #fff;
-      padding: 0 12px;
-      cursor: pointer;
-      font: inherit;
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #cfd8e6;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, .08);
     }
-
-    textarea.memo-box {
+    .card .favicon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      flex: none;
+      background: #f0f2f5;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .card .favicon img {
       width: 100%;
-      min-height: 120px;
-      resize: vertical;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--glass-strong);
-      color: var(--text);
-      padding: 10px;
-      font: inherit;
-      font-size: 13px;
-      outline: none;
-      line-height: 1.6;
+      height: 100%;
+      object-fit: cover;
     }
-
-    .hot-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow: auto; }
-    .hot-item {
-      display: flex;
-      gap: 8px;
-      font-size: 13px;
-      line-height: 1.4;
-      padding: 6px 4px;
-      border-radius: 8px;
-      color: var(--text);
-      text-decoration: none;
-    }
-    .hot-item:hover { background: var(--glass-strong); }
-    .hot-rank { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 18px; }
-    .hot-fallback { display: flex; flex-wrap: wrap; gap: 8px; }
-    .hot-fallback a {
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: var(--glass-strong);
-      border: 1px solid var(--border);
-      color: var(--text);
-      text-decoration: none;
-      font-size: 13px;
-    }
-
-    .link-groups { display: flex; flex-wrap: wrap; gap: 14px; }
-    .link-group {
-      flex: 1 1 220px;
-      min-width: 210px;
-      background: var(--glass-strong);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
-    }
-    .link-group-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-      font-size: 13px;
+    .card .info { min-width: 0; flex: 1; }
+    .card .title {
+      font-size: 14px;
       font-weight: 650;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .link-group-header .count { color: var(--muted); font-weight: 400; font-size: 11px; }
-    .link-group-header .del-group {
-      margin-left: auto;
-      border: none;
-      background: transparent;
+    .card .desc {
+      font-size: 12px;
       color: var(--muted);
-      cursor: pointer;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .link-list { display: flex; flex-direction: column; gap: 6px; min-height: 30px; }
-    .link-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: var(--glass);
-      border: 1px solid transparent;
-      cursor: grab;
-      font-size: 13px;
-      color: var(--text);
-      text-decoration: none;
-    }
-    .link-item:hover { border-color: var(--accent); }
-    .link-item .del-link {
-      margin-left: auto;
+    .card .del-card {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
       border: none;
-      background: transparent;
+      background: #eef0f3;
       color: var(--muted);
+      font-size: 11px;
       cursor: pointer;
       opacity: 0;
       transition: opacity .15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
-    .link-item:hover .del-link { opacity: 1; }
-    .add-link-row { display: flex; gap: 6px; margin-top: 8px; }
-    .add-link-row input {
-      min-width: 0;
-      flex: 1;
-      padding: 7px 8px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--glass);
-      color: var(--text);
-      font: inherit;
-      font-size: 12px;
-      outline: none;
-    }
-    .add-link-row button {
+    .card:hover .del-card { opacity: 1; }
+    .card .del-card:hover { background: #fee2e2; color: #dc2626; }
+
+    /* 悬浮添加按钮 */
+    .fab {
+      position: fixed;
+      right: 28px;
+      bottom: 28px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
       border: none;
-      border-radius: 8px;
       background: var(--accent);
       color: #fff;
-      padding: 0 10px;
+      font-size: 24px;
       cursor: pointer;
-      font-size: 12px;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, .35);
+      transition: transform .15s;
+      z-index: 20;
     }
+    .fab:hover { transform: scale(1.06); }
 
-    .ai-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-    .ai-card {
-      display: block;
-      padding: 14px 12px;
-      border-radius: 14px;
-      background: var(--glass-strong);
-      border: 1px solid var(--border);
-      color: var(--text);
-      text-decoration: none;
-      font-size: 13px;
-      transition: transform .15s, border-color .15s;
+    /* 响应式 */
+    @media (max-width: 760px) {
+      .sidebar { width: 200px; }
+      .top-actions { position: static; transform: none; margin-left: auto; }
+      .topbar { flex-wrap: wrap; height: auto; padding: 12px 16px; }
+      .search-box { max-width: none; }
+      .content { padding: 8px 16px 48px; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
     }
-    .ai-card:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .ai-card small { display: block; color: var(--muted); font-size: 11px; margin-top: 4px; }
+    @media (max-width: 560px) {
+      body { flex-direction: column; overflow: auto; }
+      .sidebar {
+        width: 100%;
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 10px;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand { display: none; }
+      .nav-item { margin-bottom: 0; white-space: nowrap; }
+      .main { overflow: visible; }
+      .content { overflow: visible; }
+    }
   </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="toolbar">
-    <div class="brand">🫧 Glass Home</div>
-    <button id="themeBtn">🌙 深色</button>
-    <button id="exportBtn">导出 JSON</button>
-    <label>导入 JSON<input id="importInput" type="file" accept="application/json" hidden /></label>
-    <button id="resetBtn">重置全部</button>
+
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <div class="main">
+    <div class="topbar">
+      <form class="search-box" id="searchForm">
+        <select id="engine">
+          <option value="baidu">百度</option>
+          <option value="bing">Bing</option>
+          <option value="google">Google</option>
+          <option value="zhihu">知乎</option>
+          <option value="bilibili">B站</option>
+        </select>
+        <input id="q" placeholder="输入关键词，回车搜索…" autocomplete="off" />
+      </form>
+      <div class="top-actions">
+        <button class="btn" id="exportBtn">导出</button>
+        <label class="btn">导入<input id="importInput" type="file" accept="application/json" hidden /></label>
+      </div>
+    </div>
+
+    <div class="content" id="content"></div>
   </div>
 
-  <div class="grid">
-    <section class="card weather">
-      <h3>天气</h3>
-      <div class="weather-row">
-        <div class="temp" id="weatherTemp">--°</div>
-        <div>
-          <div id="weatherDesc" style="font-weight:600;">加载中…</div>
-          <div class="weather-meta" id="weatherMeta"></div>
-          <button class="city-btn" id="cityBtn">切换城市</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="card calendar">
-      <h3>日历</h3>
-      <div id="calendar"></div>
-    </section>
-
-    <section class="card countdown">
-      <h3>倒计时</h3>
-      <div class="cd-inputs">
-        <input id="cdTitle" placeholder="目标名称，如：考试 / 项目上线" />
-        <input id="cdDate" type="datetime-local" />
-      </div>
-      <div class="cd-result" id="cdResult">--</div>
-    </section>
-
-    <section class="card todo">
-      <h3>待办</h3>
-      <div class="list" id="todoList"></div>
-      <div class="add-row">
-        <input id="todoInput" placeholder="添加待办…" />
-        <button id="todoAdd">+</button>
-      </div>
-    </section>
-
-    <section class="card memo">
-      <h3>便签</h3>
-      <textarea class="memo-box" id="memoBox" placeholder="随手记点东西，自动保存在本机…"></textarea>
-    </section>
-
-    <section class="card hot">
-      <h3>热搜</h3>
-      <div id="hotBox"></div>
-    </section>
-
-    <section class="card links">
-      <h3>快捷链接 · 分类文件夹</h3>
-      <div class="link-groups" id="linkGroups"></div>
-      <div style="margin-top:12px;">
-        <button class="city-btn" id="addGroupBtn">+ 新建分类</button>
-      </div>
-    </section>
-
-    <section class="card ai">
-      <h3>AI 入口</h3>
-      <div class="ai-grid" id="aiGrid"></div>
-    </section>
-  </div>
-</div>
+  <button class="fab" id="addBtn" title="添加链接">+</button>
 
 <script>
-const $ = (id) => document.getElementById(id);
+const $ = (s) => document.querySelector(s);
 const store = {
   get(key, fallback) {
     try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
@@ -405,297 +358,260 @@ const store = {
   set(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
 };
 
-/* ---------- 主题 ---------- */
-const themeKey = "glass_theme";
-if (localStorage.getItem(themeKey) === "dark") document.body.classList.add("dark");
-$("themeBtn").onclick = () => {
-  document.body.classList.toggle("dark");
-  const dark = document.body.classList.contains("dark");
-  localStorage.setItem(themeKey, dark ? "dark" : "light");
-  $("themeBtn").textContent = dark ? "☀️ 浅色" : "🌙 深色";
-};
-if (document.body.classList.contains("dark")) $("themeBtn").textContent = "☀️ 浅色";
-
-/* ---------- 天气 Open-Meteo ---------- */
-let city = localStorage.getItem("glass_city") || "北京";
-$("cityBtn").onclick = () => {
-  const next = prompt("输入城市名（中文/英文）", city);
-  if (next) { city = next.trim(); localStorage.setItem("glass_city", city); loadWeather(); }
-};
-async function loadWeather() {
-  try {
-    const geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=zh&format=json`).then(r => r.json());
-    if (!geo.results?.length) throw new Error("no city");
-    const { latitude, longitude, name } = geo.results[0];
-    const w = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto`).then(r => r.json());
-    const codeMap = {0:"晴",1:"大致晴",2:"多云",3:"阴",45:"雾",48:"雾凇",51:"小毛毛雨",53:"毛毛雨",55:"大毛毛雨",61:"小雨",63:"中雨",65:"大雨",71:"小雪",73:"中雪",75:"大雪",80:"阵雨",81:"强阵雨",82:"暴雨",95:"雷暴"};
-    $("weatherTemp").textContent = Math.round(w.current.temperature_2m) + "°";
-    $("weatherDesc").textContent = name + " · " + (codeMap[w.current.weather_code] || "天气");
-    $("weatherMeta").textContent = `湿度 ${w.current.relative_humidity_2m}% · 风速 ${w.current.wind_speed_10m} km/h`;
-  } catch {
-    $("weatherDesc").textContent = "天气加载失败";
-    $("weatherMeta").textContent = "点击“切换城市”重试";
-  }
-}
-loadWeather();
-
-/* ---------- 日历 ---------- */
-function renderCalendar() {
-  const now = new Date();
-  const year = now.getFullYear(), month = now.getMonth();
-  const first = new Date(year, month, 1).getDay();
-  const days = new Date(year, month + 1, 0).getDate();
-  const dow = ["日","一","二","三","四","五","六"];
-  let html = `<div class="calendar-week">${dow.map(d => `<div class="dow">${d}</div>`).join("")}</div><div class="calendar-week">`;
-  for (let i = 0; i < first; i++) html += `<div></div>`;
-  for (let d = 1; d <= days; d++) {
-    const isToday = d === now.getDate();
-    html += `<div class="calendar-day ${isToday ? "today" : ""}">${d}</div>`;
-  }
-  html += `</div><div style="margin-top:8px;font-size:12px;color:var(--muted);">${year} 年 ${month + 1} 月</div>`;
-  $("calendar").innerHTML = html;
-}
-renderCalendar();
-
-/* ---------- 倒计时 ---------- */
-const cdKey = "glass_countdown";
-function saveCountdown() {
-  store.set(cdKey, { title: $("cdTitle").value, date: $("cdDate").value });
-  renderCountdown();
-}
-function renderCountdown() {
-  const { title, date } = store.get(cdKey, { title: "", date: "" });
-  if (date) {
-    const diff = new Date(date).getTime() - Date.now();
-    if (diff <= 0) { $("cdResult").innerHTML = "已到达 <small>" + (title || "目标") + "</small>"; return; }
-    const d = Math.floor(diff / 86400000);
-    const h = Math.floor(diff / 3600000) % 24;
-    const m = Math.floor(diff / 60000) % 60;
-    $("cdResult").innerHTML = `${d} 天 ${h} 小时 ${m} 分 <small>${title || "倒计时"}</small>`;
-  } else {
-    $("cdResult").textContent = "设置一个目标日期吧";
-  }
-}
-if (store.get(cdKey)) {
-  const cd = store.get(cdKey);
-  $("cdTitle").value = cd.title || "";
-  $("cdDate").value = cd.date || "";
-}
-$("cdTitle").oninput = saveCountdown;
-$("cdDate").onchange = saveCountdown;
-setInterval(renderCountdown, 30000);
-renderCountdown();
-
-/* ---------- 待办 ---------- */
-const todoKey = "glass_todos";
-let todos = store.get(todoKey, []);
-function renderTodos() {
-  $("todoList").innerHTML = todos.map((t, i) => `
-    <div class="list-item ${t.done ? "done" : ""}">
-      <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTodo(${i})">
-      <span>${escapeHtml(t.text)}</span>
-      <button class="del" onclick="deleteTodo(${i})">✕</button>
-    </div>`).join("") || '<div style="font-size:12px;color:var(--muted);">暂无待办</div>';
-}
-function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
-window.toggleTodo = (i) => { todos[i].done = !todos[i].done; store.set(todoKey, todos); renderTodos(); };
-window.deleteTodo = (i) => { todos.splice(i, 1); store.set(todoKey, todos); renderTodos(); };
-$("todoAdd").onclick = () => {
-  const text = $("todoInput").value.trim();
-  if (!text) return;
-  todos.push({ text, done: false });
-  $("todoInput").value = "";
-  store.set(todoKey, todos);
-  renderTodos();
-};
-$("todoInput").onkeydown = (e) => { if (e.key === "Enter") $("todoAdd").click(); };
-renderTodos();
-
-/* ---------- 便签 ---------- */
-const memoKey = "glass_memo";
-$("memoBox").value = localStorage.getItem(memoKey) || "";
-$("memoBox").oninput = () => localStorage.setItem(memoKey, $("memoBox").value);
-
-/* ---------- 热搜 ---------- */
-async function loadHot() {
-  const box = $("hotBox");
-  box.innerHTML = '<div style="font-size:12px;color:var(--muted);">加载热搜…</div>';
-  try {
-    const res = await fetch("https://hot.imsyy.top/weibo");
-    const data = await res.json();
-    const list = data?.data || data?.list || [];
-    if (!list.length) throw new Error("empty");
-    box.innerHTML = `<div class="hot-list">${list.slice(0, 12).map((item, i) => `
-      <a class="hot-item" href="${item.url || item.link || "#"}" target="_blank" rel="noopener">
-        <span class="hot-rank">${i + 1}</span>
-        <span>${escapeHtml(item.title || item.name || "")}</span>
-      </a>`).join("")}</div>`;
-  } catch {
-    const fallback = [
-      ["微博热搜", "https://s.weibo.com/top/summary"],
-      ["知乎热榜", "https://www.zhihu.com/hot"],
-      ["B站热门", "https://www.bilibili.com/v/popular/all"],
-      ["百度热搜", "https://top.baidu.com/board?tab=realtime"],
-      ["抖音热点", "https://www.douyin.com/hot"]
-    ];
-    box.innerHTML = `<div class="hot-fallback">${fallback.map(([name, url]) =>
-      `<a href="${url}" target="_blank" rel="noopener">${name}</a>`).join("")}</div>`;
-  }
-}
-loadHot();
-
-/* ---------- 快捷链接 · 分类文件夹 + SortableJS ---------- */
-const linksKey = "glass_links";
-const defaultGroups = [
-  { name: "常用", links: [
-    { name: "B站", url: "https://www.bilibili.com" },
-    { name: "知乎", url: "https://www.zhihu.com" },
-    { name: "GitHub", url: "https://github.com" }
+/* ---------- 默认数据 ---------- */
+const defaultCategories = [
+  { id: "media", icon: "🎬", name: "媒体工具", links: [
+    { name: "高仿宝塔面板", desc: "根据宝塔 UI 重…", url: "https://www.bt.cn" },
+    { name: "文件传输助手", desc: "微信文件传输助手…", url: "https://filehelper.weixin.qq.com" },
+    { name: "大模型排行榜", desc: "大模型评测榜单…", url: "https://lmarena.ai" },
+    { name: "九宫格切图", desc: "将图片分割成九…", url: "https://www.fotojet.com" }
   ]},
-  { name: "工具", links: [
-    { name: "百度", url: "https://www.baidu.com" },
-    { name: "邮箱", url: "https://mail.qq.com" }
+  { id: "eff", icon: "⚡", name: "效率工具", links: [
+    { name: "DroidDeck", desc: "把 Steam OS…", url: "https://github.com" },
+    { name: "Pcstory", desc: "蘑菇游戏下载器…", url: "https://www.pcstory.com" },
+    { name: "CE修改器", desc: "Cheat Engine…", url: "https://www.cheatengine.org" },
+    { name: "MC导航", desc: "Minecraft 网址…", url: "https://www.minecraft.net" }
+  ]},
+  { id: "visual", icon: "🎨", name: "视觉资源", links: [
+    { name: "消除图片背景", desc: "快速移除或替换…", url: "https://www.remove.bg" },
+    { name: "提取网页图片", desc: "列出与保存网页…", url: "https://imagecyborg.com" },
+    { name: "视频转图片", desc: "从视频文件中…", url: "https://www.videotopicture.com" },
+    { name: "九宫格切图", desc: "将图片分割成九…", url: "https://www.fotojet.com" }
+  ]},
+  { id: "dev", icon: "🔧", name: "开发资源", links: [
+    { name: "GitHub", desc: "代码托管平台", url: "https://github.com" },
+    { name: "MDN", desc: "Web 开发文档", url: "https://developer.mozilla.org" },
+    { name: "Stack Overflow", desc: "开发者问答社区", url: "https://stackoverflow.com" },
+    { name: "Can I use", desc: "浏览器兼容性查询", url: "https://caniuse.com" }
   ]}
 ];
-let groups = store.get(linksKey, defaultGroups);
 
-function saveGroups() { store.set(linksKey, groups); }
+let data = store.get("fav_nav_data_v1", null) || { categories: defaultCategories };
+let recent = store.get("fav_nav_recent_v1", []);
+let activeCategory = "all";
 
-function renderGroups() {
-  const wrap = $("linkGroups");
-  wrap.innerHTML = "";
-  groups.forEach((group, gi) => {
-    const div = document.createElement("div");
-    div.className = "link-group";
-    div.innerHTML = `
-      <div class="link-group-header">
-        <span>${escapeHtml(group.name)}</span>
-        <span class="count">${group.links.length}</span>
-        <button class="del-group" title="删除分类">✕</button>
-      </div>
-      <div class="link-list" data-group="${gi}"></div>
-      <div class="add-link-row">
-        <input placeholder="名称" />
-        <input placeholder="网址" />
-        <button>+</button>
-      </div>
-    `;
-    const listEl = div.querySelector(".link-list");
-    group.links.forEach((link, li) => {
-      const a = document.createElement("a");
-      a.className = "link-item";
-      a.href = link.url;
-      a.target = "_blank";
-      a.rel = "noopener";
-      a.innerHTML = `<span>${escapeHtml(link.name)}</span><button class="del-link" title="删除">✕</button>`;
-      a.querySelector(".del-link").onclick = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        group.links.splice(li, 1);
-        saveGroups();
-        renderGroups();
-      };
-      listEl.appendChild(a);
-    });
+function saveData() { store.set("fav_nav_data_v1", data); }
+function saveRecent() { store.set("fav_nav_recent_v1", recent); }
 
-    // Sortable 拖拽排序
-    Sortable.create(listEl, {
-      animation: 150,
-      ghostClass: "sortable-ghost",
-      onEnd: () => {
-        const order = [...listEl.children].map(el => el.querySelector("span").textContent);
-        group.links.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
-        saveGroups();
-      }
-    });
-
-    div.querySelector(".del-group").onclick = () => {
-      if (confirm(`删除分类「${group.name}」？`)) {
-        groups.splice(gi, 1);
-        saveGroups();
-        renderGroups();
-      }
-    };
-
-    const addRow = div.querySelector(".add-link-row");
-    addRow.querySelector("button").onclick = () => {
-      const name = addRow.querySelectorAll("input")[0].value.trim();
-      let url = addRow.querySelectorAll("input")[1].value.trim();
-      if (!name || !url) return;
-      if (!/^https?:\/\//i.test(url)) url = "https://" + url;
-      group.links.push({ name, url });
-      saveGroups();
-      renderGroups();
-    };
-
-    wrap.appendChild(div);
-  });
+/* ---------- 工具函数 ---------- */
+function escapeHtml(s = "") {
+  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+function hostOf(url) {
+  try { return new URL(url).hostname; } catch { return ""; }
+}
+function faviconHtml(url, name) {
+  const host = hostOf(url);
+  const initial = escapeHtml((name || host || "?").slice(0, 1).toUpperCase());
+  const img = host
+    ? `<img src="https://icons.duckduckgo.com/ip3/${host}.ico" alt="" loading="lazy" onerror="this.remove()">`
+    : "";
+  return `<span class="favicon">${initial}${img}</span>`;
 }
 
-$("addGroupBtn").onclick = () => {
-  const name = prompt("分类名称：");
+/* ---------- 渲染侧边栏 ---------- */
+function renderSidebar() {
+  const total = data.categories.reduce((sum, c) => sum + c.links.length, 0);
+  let html = `<div class="brand">🗂 我的收藏</div>`;
+  html += navItem("all", "🧭", "全部", total, activeCategory === "all");
+  data.categories.forEach(c => {
+    html += navItem(c.id, c.icon, c.name, c.links.length, activeCategory === c.id);
+  });
+  $("#sidebar").innerHTML = html;
+
+  document.querySelectorAll(".nav-item").forEach(el => {
+    el.onclick = () => {
+      activeCategory = el.dataset.id;
+      renderAll();
+    };
+  });
+}
+function navItem(id, icon, name, count, active) {
+  return `<div class="nav-item ${active ? "active" : ""}" data-id="${id}">
+    <span class="icon">${icon}</span>
+    <span class="name">${escapeHtml(name)}</span>
+    <span class="count">${count}</span>
+  </div>`;
+}
+
+/* ---------- 渲染卡片 ---------- */
+function cardHtml(link) {
+  return `<a class="card" href="${escapeHtml(link.url)}" target="_blank" rel="noopener" data-url="${escapeHtml(link.url)}">
+    ${faviconHtml(link.url, link.name)}
+    <div class="info">
+      <div class="title">${escapeHtml(link.name)}</div>
+      <div class="desc">${escapeHtml(link.desc || hostOf(link.url))}</div>
+    </div>
+    <button class="del-card" title="删除">✕</button>
+  </a>`;
+}
+
+function renderContent() {
+  const box = $("#content");
+  const showRecent = activeCategory === "all" && recent.length;
+  let html = "";
+
+  if (showRecent) {
+    html += `<div class="section-title">
+      <h2>🕘 最近访问 <span class="sub">${recent.length}</span></h2>
+      <button class="clear-btn" id="clearRecent">清空</button>
+    </div>
+    <div class="grid">${recent.map(r => cardHtml(r)).join("")}</div>`;
+  }
+
+  if (activeCategory === "all") {
+    data.categories.forEach(cat => {
+      html += `<div class="section-title">
+        <h2>${cat.icon} ${escapeHtml(cat.name)} <span class="sub">${cat.links.length}</span></h2>
+      </div>
+      <div class="grid">${cat.links.map(cardHtml).join("") || emptyHint()}</div>`;
+    });
+  } else {
+    const cat = data.categories.find(c => c.id === activeCategory);
+    if (cat) {
+      html += `<div class="section-title">
+        <h2>${cat.icon} ${escapeHtml(cat.name)} <span class="sub">${cat.links.length}</span></h2>
+      </div>
+      <div class="grid">${cat.links.map(cardHtml).join("") || emptyHint()}</div>`;
+    }
+  }
+
+  box.innerHTML = html;
+
+  // 卡片点击 -> 记录最近访问
+  box.querySelectorAll(".card").forEach(el => {
+    el.onclick = (e) => {
+      if (e.target.closest(".del-card")) return;
+      recordRecent(el.dataset.url);
+    };
+  });
+
+  // 删除卡片
+  box.querySelectorAll(".del-card").forEach(btn => {
+    btn.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const url = btn.closest(".card").dataset.url;
+      deleteLink(url);
+    };
+  });
+
+  // 清空最近访问
+  const clearBtn = $("#clearRecent");
+  if (clearBtn) {
+    clearBtn.onclick = () => {
+      recent = [];
+      saveRecent();
+      renderContent();
+    };
+  }
+}
+
+function emptyHint() {
+  return `<div style="grid-column:1/-1;padding:20px;color:var(--muted);font-size:13px;">这个分类还没有链接，点右下角 + 添加。</div>`;
+}
+
+/* ---------- 最近访问 ---------- */
+function recordRecent(url) {
+  const found = data.categories.flatMap(c => c.links).find(l => l.url === url);
+  if (!found) return;
+  recent = recent.filter(r => r.url !== url);
+  recent.unshift({ name: found.name, desc: found.desc, url: found.url });
+  recent = recent.slice(0, 8);
+  saveRecent();
+}
+
+/* ---------- 删除链接 ---------- */
+function deleteLink(url) {
+  let removed = false;
+  data.categories.forEach(cat => {
+    const before = cat.links.length;
+    cat.links = cat.links.filter(l => l.url !== url);
+    if (cat.links.length !== before) removed = true;
+  });
+  if (!removed) return;
+  saveData();
+  recent = recent.filter(r => r.url !== url);
+  saveRecent();
+  renderAll();
+}
+
+/* ---------- 添加链接 ---------- */
+$("#addBtn").onclick = () => {
+  const name = prompt("链接名称：");
   if (!name) return;
-  groups.push({ name, links: [] });
-  saveGroups();
-  renderGroups();
+  let url = prompt("网址：");
+  if (!url) return;
+  if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+  const desc = prompt("一句简介（可留空）：") || "";
+
+  const catName = prompt("放到哪个分类？输入已有分类名，或输入新分类名：");
+  if (!catName) return;
+
+  let cat = data.categories.find(c => c.name === catName);
+  if (!cat) {
+    cat = { id: "cat_" + Date.now(), icon: "📁", name: catName, links: [] };
+    data.categories.push(cat);
+  }
+  cat.links.push({ name, desc, url });
+  saveData();
+  renderAll();
 };
 
-renderGroups();
-
-/* ---------- AI 入口 ---------- */
-const aiList = [
-  { name: "ChatGPT", url: "https://chat.openai.com", desc: "OpenAI" },
-  { name: "DeepSeek", url: "https://chat.deepseek.com", desc: "深度求索" },
-  { name: "豆包", url: "https://www.doubao.com", desc: "字节跳动" },
-  { name: "Kimi", url: "https://kimi.moonshot.cn", desc: "月之暗面" },
-  { name: "Gemini", url: "https://gemini.google.com", desc: "Google" }
-];
-$("aiGrid").innerHTML = aiList.map(ai => `
-  <a class="ai-card" href="${ai.url}" target="_blank" rel="noopener">
-    ${ai.name}<small>${ai.desc}</small>
-  </a>`).join("");
-
-/* ---------- 导入导出 JSON ---------- */
-$("exportBtn").onclick = () => {
-  const payload = {
-    links: groups,
-    todos,
-    memo: $("memoBox").value,
-    countdown: store.get(cdKey, {}),
-    theme: localStorage.getItem(themeKey),
-    city
+/* ---------- 搜索 ---------- */
+$("#searchForm").onsubmit = (e) => {
+  e.preventDefault();
+  const q = $("#q").value.trim();
+  if (!q) return;
+  const engines = {
+    baidu: "https://www.baidu.com/s?wd=",
+    bing: "https://www.bing.com/search?q=",
+    google: "https://www.google.com/search?q=",
+    zhihu: "https://www.zhihu.com/search?type=content&q=",
+    bilibili: "https://search.bilibili.com/all?keyword="
   };
+  location.href = engines[$("#engine").value] + encodeURIComponent(q);
+};
+
+/* ---------- 导入导出 ---------- */
+$("#exportBtn").onclick = () => {
+  const payload = { categories: data.categories, recent };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "glass-home-backup.json";
+  a.download = "favorites-nav-backup.json";
   a.click();
 };
 
-$("importInput").onchange = (e) => {
+$("#importInput").onchange = (e) => {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
     try {
-      const data = JSON.parse(reader.result);
-      if (data.links) { groups = data.links; saveGroups(); renderGroups(); }
-      if (data.todos) { todos = data.todos; store.set(todoKey, todos); renderTodos(); }
-      if (data.memo !== undefined) { $("memoBox").value = data.memo; localStorage.setItem(memoKey, data.memo); }
-      if (data.countdown) { store.set(cdKey, data.countdown); $("cdTitle").value = data.countdown.title || ""; $("cdDate").value = data.countdown.date || ""; renderCountdown(); }
-      if (data.theme === "dark") { document.body.classList.add("dark"); $("themeBtn").textContent = "☀️ 浅色"; localStorage.setItem(themeKey, "dark"); }
-      if (data.city) { city = data.city; localStorage.setItem("glass_city", city); loadWeather(); }
+      const parsed = JSON.parse(reader.result);
+      if (parsed.categories) {
+        data.categories = parsed.categories;
+        saveData();
+      }
+      if (parsed.recent) {
+        recent = parsed.recent;
+        saveRecent();
+      }
+      activeCategory = "all";
+      renderAll();
       alert("导入成功");
-    } catch { alert("JSON 格式有误，请检查文件"); }
+    } catch { alert("JSON 格式有误"); }
   };
   reader.readAsText(file);
 };
 
-$("resetBtn").onclick = () => {
-  if (!confirm("确定要清空所有本地数据吗？")) return;
-  ["glass_theme","glass_city","glass_todos","glass_memo","glass_links","glass_countdown"].forEach(k => localStorage.removeItem(k));
-  location.reload();
-};
+/* ---------- 启动 ---------- */
+function renderAll() {
+  renderSidebar();
+  renderContent();
+}
+renderAll();
 </script>
 </body>
 </html>
