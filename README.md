@@ -1,5 +1,7 @@
 # 🧭 纯净导航 · Clean Nav
 
+![主页预览](./preview.svg)
+
 **一个极简、无广告、纯本地的个人网址导航主页**
 
 🌐 在线访问：https://cuarentas.github.io/
