@@ -58,7 +58,6 @@
     }
     .search-box button.submit-btn:hover { opacity: .9; }
 
-    /* 搜索核心下拉 */
     .engine-select { position: relative; flex: none; }
     .engine-btn {
       display: inline-flex; align-items: center; gap: 6px;
@@ -83,7 +82,6 @@
     .engine-option:hover { background: #f1f5f9; }
     .engine-option.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 
-    /* 图标容器：多层兜底，绝对不重影 */
     .ico {
       position: relative; width: 20px; height: 20px; border-radius: 6px;
       display: inline-flex; align-items: center; justify-content: center;
@@ -174,7 +172,8 @@
       margin-bottom: 10px; font-size: 14px; font-weight: 700;
     }
     .category-header .count { font-size: 11px; font-weight: 400; color: var(--muted); }
-    .link-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .link-list { display: flex; flex-wrap: wrap; gap: 8px; min-height: 34px; align-items: center; }
+    .empty-hint { font-size: 12px; color: var(--muted); }
     .link-chip {
       position: relative; display: inline-flex; align-items: center; gap: 6px;
       padding: 6px 10px; background: #f8fafc; border: 1px solid var(--line);
@@ -298,9 +297,9 @@
     <div class="modal">
       <h3>添加网址</h3>
       <label>网站名称</label>
-      <input id="mName" placeholder="例如：GitHub" />
+      <input id="mName" placeholder="例如：我的博客" />
       <label>网址</label>
-      <input id="mUrl" placeholder="https://github.com" />
+      <input id="mUrl" placeholder="https://example.com" />
       <label>放到哪个分类</label>
       <select id="mCat"></select>
       <div class="modal-actions">
@@ -320,7 +319,6 @@ const store = {
   set(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
 };
 
-/* 搜索核心配置 */
 const engines = [
   { id: "baidu",    name: "百度",   host: "www.baidu.com",    color: "#2932e1", url: "https://www.baidu.com/s?wd=" },
   { id: "bing",     name: "Bing",   host: "www.bing.com",     color: "#008373", url: "https://www.bing.com/search?q=" },
@@ -335,7 +333,6 @@ const engines = [
 ];
 let currentEngine = localStorage.getItem("clean_nav_360_engine") || "baidu";
 
-/* 全网深度扩充数据：18 个分类，260+ 国内外站点 */
 const defaultData = {
   famous: [
     { name: "人民网", url: "https://www.people.com.cn" },
@@ -571,12 +568,13 @@ const defaultData = {
       { name: "Cloudflare", url: "https://www.cloudflare.com/" },
       { name: "Namecheap", url: "https://www.namecheap.com/" },
       { name: "GoDaddy", url: "https://www.godaddy.com/" }
-    ]}
+    ]},
+    /* 第 18 个分类：我的收藏（刚好补齐双列网格） */
+    { name: "我的收藏", icon: "⭐", links: [] }
   ]
 };
 
-/* 关键：存储键升级到 v8，确保全新扩充与排序立即载入 */
-const dataKey = "clean_nav_360_v8";
+const dataKey = "clean_nav_360_v8"; // 保留原存储键，不丢你现有本地数据
 const passKey = "clean_nav_360_pass";
 const DEFAULT_PASS = "123456";
 
@@ -586,6 +584,15 @@ let editing = false;
 function saveData() { store.set(dataKey, data); }
 function getPass() { return localStorage.getItem(passKey) || DEFAULT_PASS; }
 function setPass(v) { localStorage.setItem(passKey, v); }
+
+/* 自动确保「我的收藏」分类存在（兼容旧缓存和拉取旧数据） */
+function ensureMyFav() {
+  if (!Array.isArray(data.categories)) data.categories = [];
+  if (!data.categories.some(c => c.name === "我的收藏")) {
+    data.categories.push({ name: "我的收藏", icon: "⭐", links: [] });
+    saveData();
+  }
+}
 
 function escapeHtml(s = "") {
   return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -605,7 +612,6 @@ function sortByLength(list) {
   });
 }
 
-/* 图标多级容错：DDG → Yandex → Google S2 → 彩色首字兜底 */
 function buildImgHtml(host) {
   if (!host) return "";
   const ddg = `https://icons.duckduckgo.com/ip3/${host}.ico`;
@@ -627,7 +633,6 @@ function faviconHtml(url, name) {
   return icoHtml(host, name, "#cbd5e1", "favicon");
 }
 
-/* 渲染搜索引擎菜单 */
 function renderEngineSelect() {
   const cur = engines.find(e => e.id === currentEngine) || engines[0];
   const iconEl = $("#engineCurrentIcon");
@@ -662,6 +667,7 @@ document.addEventListener("click", () => {
 });
 
 function render() {
+  ensureMyFav();
   const app = $("#app");
 
   sortByLength(data.famous);
@@ -686,13 +692,17 @@ function render() {
     html += `<div class="category-block">
       <div class="category-header">${cat.icon} ${escapeHtml(cat.name)} <span class="count">${cat.links.length}</span></div>
       <div class="link-list">`;
-    cat.links.forEach((link, li) => {
-      html += `<a class="link-chip" href="${escapeHtml(link.url)}" target="_blank" rel="noopener">
-        ${faviconHtml(link.url, link.name)}
-        <span>${escapeHtml(link.name)}</span>
-        <button class="del-btn" data-type="cat" data-cat="${ci}" data-link="${li}" title="删除">✕</button>
-      </a>`;
-    });
+    if (!cat.links.length) {
+      html += `<div class="empty-hint">${editing ? "暂无收藏，点击右下角 + 添加" : "暂无收藏网址"}</div>`;
+    } else {
+      cat.links.forEach((link, li) => {
+        html += `<a class="link-chip" href="${escapeHtml(link.url)}" target="_blank" rel="noopener">
+          ${faviconHtml(link.url, link.name)}
+          <span>${escapeHtml(link.name)}</span>
+          <button class="del-btn" data-type="cat" data-cat="${ci}" data-link="${li}" title="删除">✕</button>
+        </a>`;
+      });
+    }
     html += `</div></div>`;
   });
   html += `</div>`;
@@ -770,13 +780,16 @@ $("#newPassSave").onclick = () => {
 };
 newPassInput.onkeydown = (e) => { if (e.key === "Enter") $("#newPassSave").click(); };
 
-/* 添加网址 */
+/* 添加网址：默认选中「我的收藏」 */
 const modal = $("#addModal");
 const mCat = $("#mCat");
 $("#addBtn").onclick = () => {
   if (!editing) return;
+  ensureMyFav();
+  const favIdx = data.categories.findIndex(c => c.name === "我的收藏");
   mCat.innerHTML = `<option value="famous">新闻名站</option>` +
     data.categories.map((c, i) => `<option value="${i}">${escapeHtml(c.icon + " " + c.name)}</option>`).join("");
+  if (favIdx >= 0) mCat.value = String(favIdx);
   $("#mName").value = ""; $("#mUrl").value = "";
   modal.classList.add("open"); $("#mName").focus();
 };
@@ -819,24 +832,24 @@ $("#importInput").onchange = (e) => {
     try {
       const parsed = JSON.parse(reader.result);
       if (parsed.famous && parsed.categories) {
-        data = parsed; saveData(); render(); alert("导入成功");
+        data = parsed; saveData(); ensureMyFav(); render(); alert("导入成功");
       } else alert("JSON 缺少 famous 或 categories 字段");
     } catch { alert("JSON 格式有误"); }
   };
   reader.readAsText(file);
 };
 
-  
 /* ================= GitHub 同步 ================= */
-const SYNC_WORKER_URL = "https://cuarenta.poison.de5.net/";
+const SYNC_WORKER_URL = "https://gerenzhuye.xiaohuaxan.workers.dev/";
 const SYNC_KEY = "xiaohuaxan";
 
 async function pushToGithub() {
   if (!editing) return;
+  ensureMyFav();
   if (!SYNC_WORKER_URL.startsWith("http")) {
-    return alert("Worker 地址未正确配置");
+    return alert("请先在代码里填入正确的 Worker 地址");
   }
-  const ok = confirm("将当前页面数据覆盖写入仓库的 links.json，确定？");
+  const ok = confirm("将当前页面数据（包含「我的收藏」）覆盖写入仓库的 links.json，确定？");
   if (!ok) return;
 
   try {
@@ -863,20 +876,18 @@ async function pushToGithub() {
 async function pullFromGithub() {
   if (!editing) return;
   if (!SYNC_WORKER_URL.startsWith("http")) {
-    return alert("Worker 地址未正确配置");
+    return alert("请先在代码里填入正确的 Worker 地址");
   }
   const ok = confirm("从仓库 links.json 拉取数据，将覆盖当前浏览器本地数据，确定？");
   if (!ok) return;
 
   try {
-    // 通过 Worker GET 拉取，避免国内 raw.githubusercontent.com 无法访问
-    const res = await fetch(SYNC_WORKER_URL + "?t=" + Date.now(), {
-      method: "GET",
-    });
+    const res = await fetch(SYNC_WORKER_URL + "?t=" + Date.now(), { method: "GET" });
     if (!res.ok) throw new Error("拉取失败 " + res.status + " " + (await res.text()));
     const remote = await res.json();
     if (remote.famous && remote.categories) {
       data = remote;
+      ensureMyFav();
       saveData();
       render();
       alert("已从 GitHub 拉取最新数据 ✓");
@@ -891,7 +902,6 @@ async function pullFromGithub() {
 $("#pushGithubBtn").onclick = pushToGithub;
 $("#pullGithubBtn").onclick = pullFromGithub;
 
-  
 renderEngineSelect();
 render();
 </script>
