@@ -1,4 +1,900 @@
 {
-  "famous": [],
-  "categories": []
+  "famous": [
+    {
+      "name": "财新网",
+      "url": "https://www.caixin.com"
+    },
+    {
+      "name": "凤凰网",
+      "url": "https://www.ifeng.com"
+    },
+    {
+      "name": "光明网",
+      "url": "https://www.gmw.cn"
+    },
+    {
+      "name": "人民网",
+      "url": "https://www.people.com.cn"
+    },
+    {
+      "name": "新华网",
+      "url": "https://www.xinhuanet.com"
+    },
+    {
+      "name": "央广网",
+      "url": "https://www.cnr.cn"
+    },
+    {
+      "name": "央视网",
+      "url": "https://www.cctv.com"
+    },
+    {
+      "name": "观察者网",
+      "url": "https://www.guancha.cn"
+    },
+    {
+      "name": "界面新闻",
+      "url": "https://www.jiemian.com"
+    },
+    {
+      "name": "今日头条",
+      "url": "https://www.toutiao.com"
+    },
+    {
+      "name": "澎湃新闻",
+      "url": "https://www.thepaper.cn"
+    },
+    {
+      "name": "腾讯新闻",
+      "url": "https://news.qq.com"
+    },
+    {
+      "name": "网易新闻",
+      "url": "https://news.163.com"
+    },
+    {
+      "name": "新浪新闻",
+      "url": "https://news.sina.com.cn"
+    },
+    {
+      "name": "中国经济网",
+      "url": "https://www.ce.cn"
+    },
+    {
+      "name": "中国新闻网",
+      "url": "https://www.chinanews.com.cn"
+    }
+  ],
+  "categories": [
+    {
+      "name": "即时通讯与社交",
+      "icon": "💬",
+      "links": [
+        {
+          "name": "X",
+          "url": "https://x.com/"
+        },
+        {
+          "name": "QQ",
+          "url": "https://im.qq.com/"
+        },
+        {
+          "name": "微信官网",
+          "url": "https://weixin.qq.com/"
+        },
+        {
+          "name": "网页版微信",
+          "url": "https://wx.qq.com/"
+        },
+        {
+          "name": "Skype",
+          "url": "https://www.skype.com/"
+        },
+        {
+          "name": "Slack",
+          "url": "https://slack.com/"
+        },
+        {
+          "name": "Signal",
+          "url": "https://signal.org/"
+        },
+        {
+          "name": "Bluesky",
+          "url": "https://bsky.app/"
+        },
+        {
+          "name": "Discord",
+          "url": "https://discord.com/"
+        },
+        {
+          "name": "Facebook",
+          "url": "https://www.facebook.com/"
+        },
+        {
+          "name": "LinkedIn",
+          "url": "https://www.linkedin.com/"
+        },
+        {
+          "name": "Mastodon",
+          "url": "https://mastodon.social/"
+        },
+        {
+          "name": "Telegram",
+          "url": "https://web.telegram.org/"
+        },
+        {
+          "name": "WhatsApp",
+          "url": "https://web.whatsapp.com/"
+        },
+        {
+          "name": "Instagram",
+          "url": "https://www.instagram.com/"
+        },
+        {
+          "name": "Messenger",
+          "url": "https://www.messenger.com/"
+        }
+      ]
+    },
+    {
+      "name": "新闻综合与报刊",
+      "icon": "📰",
+      "links": [
+        {
+          "name": "财新网",
+          "url": "https://www.caixin.com"
+        },
+        {
+          "name": "凤凰网",
+          "url": "https://www.ifeng.com"
+        },
+        {
+          "name": "光明网",
+          "url": "https://www.gmw.cn"
+        },
+        {
+          "name": "人民网",
+          "url": "https://www.people.com.cn"
+        },
+        {
+          "name": "新华网",
+          "url": "https://www.xinhuanet.com"
+        },
+        {
+          "name": "央视网",
+          "url": "https://www.cctv.com"
+        },
+        {
+          "name": "BBC",
+          "url": "https://www.bbc.com/news"
+        },
+        {
+          "name": "今日头条",
+          "url": "https://www.toutiao.com"
+        },
+        {
+          "name": "澎湃新闻",
+          "url": "https://www.thepaper.cn"
+        },
+        {
+          "name": "腾讯新闻",
+          "url": "https://news.qq.com"
+        },
+        {
+          "name": "网易新闻",
+          "url": "https://news.163.com"
+        },
+        {
+          "name": "新浪新闻",
+          "url": "https://news.sina.com.cn"
+        },
+        {
+          "name": "中国新闻网",
+          "url": "https://www.chinanews.com.cn"
+        },
+        {
+          "name": "AP News",
+          "url": "https://apnews.com/"
+        },
+        {
+          "name": "Reuters",
+          "url": "https://www.reuters.com/"
+        },
+        {
+          "name": "The Guardian",
+          "url": "https://www.theguardian.com/"
+        }
+      ]
+    },
+    {
+      "name": "短视频与直播",
+      "icon": "📺",
+      "links": [
+        {
+          "name": "抖音",
+          "url": "https://www.douyin.com"
+        },
+        {
+          "name": "斗鱼",
+          "url": "https://www.douyu.com"
+        },
+        {
+          "name": "虎牙",
+          "url": "https://www.huya.com"
+        },
+        {
+          "name": "快手",
+          "url": "https://www.kuaishou.com"
+        },
+        {
+          "name": "A站",
+          "url": "https://www.acfun.cn"
+        },
+        {
+          "name": "B站",
+          "url": "https://www.bilibili.com"
+        },
+        {
+          "name": "西瓜视频",
+          "url": "https://www.ixigua.com"
+        },
+        {
+          "name": "YY直播",
+          "url": "https://www.yy.com"
+        },
+        {
+          "name": "TikTok",
+          "url": "https://www.tiktok.com"
+        },
+        {
+          "name": "Twitch",
+          "url": "https://www.twitch.tv"
+        }
+      ]
+    },
+    {
+      "name": "长视频与海外流媒体",
+      "icon": "🎬",
+      "links": [
+        {
+          "name": "优酷",
+          "url": "https://www.youku.com"
+        },
+        {
+          "name": "爱奇艺",
+          "url": "https://www.iqiyi.com"
+        },
+        {
+          "name": "芒果TV",
+          "url": "https://www.mgtv.com"
+        },
+        {
+          "name": "搜狐视频",
+          "url": "https://tv.sohu.com"
+        },
+        {
+          "name": "腾讯视频",
+          "url": "https://v.qq.com"
+        },
+        {
+          "name": "Hulu",
+          "url": "https://www.hulu.com/"
+        },
+        {
+          "name": "Disney+",
+          "url": "https://www.disneyplus.com/"
+        },
+        {
+          "name": "HBO Max",
+          "url": "https://www.max.com/"
+        },
+        {
+          "name": "Netflix",
+          "url": "https://www.netflix.com"
+        },
+        {
+          "name": "YouTube",
+          "url": "https://www.youtube.com"
+        },
+        {
+          "name": "Apple TV+",
+          "url": "https://tv.apple.com/"
+        },
+        {
+          "name": "Prime Video",
+          "url": "https://www.primevideo.com/"
+        }
+      ]
+    },
+    {
+      "name": "购物与电商",
+      "icon": "🛒",
+      "links": [
+        {
+          "name": "得物",
+          "url": "https://www.dewu.com"
+        },
+        {
+          "name": "京东",
+          "url": "https://www.jd.com"
+        },
+        {
+          "name": "苏宁",
+          "url": "https://www.suning.com"
+        },
+        {
+          "name": "淘宝",
+          "url": "https://www.taobao.com"
+        },
+        {
+          "name": "天猫",
+          "url": "https://www.tmall.com"
+        },
+        {
+          "name": "闲鱼",
+          "url": "https://www.goofish.com"
+        },
+        {
+          "name": "拼多多",
+          "url": "https://www.pinduoduo.com"
+        },
+        {
+          "name": "唯品会",
+          "url": "https://www.vip.com"
+        },
+        {
+          "name": "亚马逊",
+          "url": "https://www.amazon.cn"
+        },
+        {
+          "name": "小米商城",
+          "url": "https://www.mi.com"
+        },
+        {
+          "name": "eBay",
+          "url": "https://www.ebay.com/"
+        },
+        {
+          "name": "AliExpress",
+          "url": "https://www.aliexpress.com/"
+        }
+      ]
+    },
+    {
+      "name": "AI工具",
+      "icon": "🤖",
+      "links": [
+        {
+          "name": "豆包",
+          "url": "https://www.doubao.com"
+        },
+        {
+          "name": "腾讯元宝",
+          "url": "https://yuanbao.tencent.com"
+        },
+        {
+          "name": "通义千问",
+          "url": "https://tongyi.aliyun.com"
+        },
+        {
+          "name": "文心一言",
+          "url": "https://yiyan.baidu.com"
+        },
+        {
+          "name": "Grok",
+          "url": "https://grok.com/"
+        },
+        {
+          "name": "Kimi",
+          "url": "https://kimi.moonshot.cn"
+        },
+        {
+          "name": "秘塔AI搜索",
+          "url": "https://metaso.cn"
+        },
+        {
+          "name": "Claude",
+          "url": "https://claude.ai"
+        },
+        {
+          "name": "Cursor",
+          "url": "https://www.cursor.com/"
+        },
+        {
+          "name": "Gemini",
+          "url": "https://gemini.google.com"
+        },
+        {
+          "name": "ChatGPT",
+          "url": "https://chat.openai.com"
+        },
+        {
+          "name": "DeepSeek",
+          "url": "https://chat.deepseek.com"
+        },
+        {
+          "name": "Midjourney",
+          "url": "https://www.midjourney.com/"
+        },
+        {
+          "name": "Perplexity",
+          "url": "https://www.perplexity.ai"
+        },
+        {
+          "name": "Hugging Face",
+          "url": "https://huggingface.co/"
+        }
+      ]
+    },
+    {
+      "name": "设计创意与素材",
+      "icon": "🎨",
+      "links": [
+        {
+          "name": "站酷",
+          "url": "https://www.zcool.com.cn/"
+        },
+        {
+          "name": "Canva",
+          "url": "https://www.canva.com/"
+        },
+        {
+          "name": "Figma",
+          "url": "https://www.figma.com/"
+        },
+        {
+          "name": "Pexels",
+          "url": "https://www.pexels.com/"
+        },
+        {
+          "name": "Behance",
+          "url": "https://www.behance.net/"
+        },
+        {
+          "name": "Dribbble",
+          "url": "https://dribbble.com/"
+        },
+        {
+          "name": "Flaticon",
+          "url": "https://www.flaticon.com/"
+        },
+        {
+          "name": "Iconfont",
+          "url": "https://www.iconfont.cn/"
+        },
+        {
+          "name": "Unsplash",
+          "url": "https://unsplash.com/"
+        },
+        {
+          "name": "Pinterest",
+          "url": "https://www.pinterest.com/"
+        }
+      ]
+    },
+    {
+      "name": "编程开发与开源",
+      "icon": "💻",
+      "links": [
+        {
+          "name": "掘金",
+          "url": "https://juejin.cn/"
+        },
+        {
+          "name": "MDN",
+          "url": "https://developer.mozilla.org/"
+        },
+        {
+          "name": "npm",
+          "url": "https://www.npmjs.com/"
+        },
+        {
+          "name": "CSDN",
+          "url": "https://www.csdn.net/"
+        },
+        {
+          "name": "Gitee",
+          "url": "https://gitee.com/"
+        },
+        {
+          "name": "GitHub",
+          "url": "https://github.com/"
+        },
+        {
+          "name": "Vercel",
+          "url": "https://vercel.com/"
+        },
+        {
+          "name": "Caniuse",
+          "url": "https://caniuse.com/"
+        },
+        {
+          "name": "LeetCode",
+          "url": "https://leetcode.cn/"
+        },
+        {
+          "name": "Cloudflare",
+          "url": "https://www.cloudflare.com/"
+        },
+        {
+          "name": "Docker Hub",
+          "url": "https://hub.docker.com/"
+        },
+        {
+          "name": "Stack Overflow",
+          "url": "https://stackoverflow.com/"
+        }
+      ]
+    },
+    {
+      "name": "在线学习与学术",
+      "icon": "📚",
+      "links": [
+        {
+          "name": "豆瓣",
+          "url": "https://www.douban.com"
+        },
+        {
+          "name": "知乎",
+          "url": "https://www.zhihu.com"
+        },
+        {
+          "name": "edX",
+          "url": "https://www.edx.org"
+        },
+        {
+          "name": "MDN",
+          "url": "https://developer.mozilla.org"
+        },
+        {
+          "name": "菜鸟教程",
+          "url": "https://www.runoob.com"
+        },
+        {
+          "name": "学堂在线",
+          "url": "https://www.xuetangx.com"
+        },
+        {
+          "name": "arXiv",
+          "url": "https://arxiv.org/"
+        },
+        {
+          "name": "中国大学MOOC",
+          "url": "https://www.icourse163.org"
+        },
+        {
+          "name": "Coursera",
+          "url": "https://www.coursera.org"
+        },
+        {
+          "name": "Khan Academy",
+          "url": "https://www.khanacademy.org/"
+        },
+        {
+          "name": "ResearchGate",
+          "url": "https://www.researchgate.net/"
+        },
+        {
+          "name": "Google Scholar",
+          "url": "https://scholar.google.com/"
+        }
+      ]
+    },
+    {
+      "name": "生活与出行",
+      "icon": "🏠",
+      "links": [
+        {
+          "name": "链家",
+          "url": "https://www.lianjia.com"
+        },
+        {
+          "name": "美团",
+          "url": "https://www.meituan.com"
+        },
+        {
+          "name": "携程",
+          "url": "https://www.ctrip.com"
+        },
+        {
+          "name": "58同城",
+          "url": "https://www.58.com"
+        },
+        {
+          "name": "百度地图",
+          "url": "https://map.baidu.com"
+        },
+        {
+          "name": "大众点评",
+          "url": "https://www.dianping.com"
+        },
+        {
+          "name": "高德地图",
+          "url": "https://ditu.amap.com"
+        },
+        {
+          "name": "12306",
+          "url": "https://www.12306.cn"
+        },
+        {
+          "name": "快递100",
+          "url": "https://www.kuaidi100.com"
+        },
+        {
+          "name": "Airbnb",
+          "url": "https://www.airbnb.cn/"
+        },
+        {
+          "name": "Booking",
+          "url": "https://www.booking.com/"
+        }
+      ]
+    },
+    {
+      "name": "邮箱服务",
+      "icon": "📧",
+      "links": [
+        {
+          "name": "QQ邮箱",
+          "url": "https://mail.qq.com"
+        },
+        {
+          "name": "126邮箱",
+          "url": "https://mail.126.com"
+        },
+        {
+          "name": "163邮箱",
+          "url": "https://mail.163.com"
+        },
+        {
+          "name": "Gmail",
+          "url": "https://mail.google.com"
+        },
+        {
+          "name": "Foxmail",
+          "url": "https://www.foxmail.com"
+        },
+        {
+          "name": "Outlook",
+          "url": "https://outlook.live.com"
+        },
+        {
+          "name": "Yahoo Mail",
+          "url": "https://mail.yahoo.com"
+        },
+        {
+          "name": "Proton Mail",
+          "url": "https://proton.me/mail"
+        }
+      ]
+    },
+    {
+      "name": "社区与论坛",
+      "icon": "🗣️",
+      "links": [
+        {
+          "name": "虎扑",
+          "url": "https://www.hupu.com"
+        },
+        {
+          "name": "少数派",
+          "url": "https://sspai.com"
+        },
+        {
+          "name": "NGA",
+          "url": "https://bbs.nga.cn"
+        },
+        {
+          "name": "百度贴吧",
+          "url": "https://tieba.baidu.com"
+        },
+        {
+          "name": "吾爱破解",
+          "url": "https://www.52pojie.cn"
+        },
+        {
+          "name": "V2EX",
+          "url": "https://www.v2ex.com"
+        },
+        {
+          "name": "Quora",
+          "url": "https://www.quora.com/"
+        },
+        {
+          "name": "Reddit",
+          "url": "https://www.reddit.com"
+        },
+        {
+          "name": "Discourse",
+          "url": "https://meta.discourse.org/"
+        }
+      ]
+    },
+    {
+      "name": "音乐与音频",
+      "icon": "🎵",
+      "links": [
+        {
+          "name": "酷狗音乐",
+          "url": "https://www.kugou.com"
+        },
+        {
+          "name": "QQ音乐",
+          "url": "https://y.qq.com"
+        },
+        {
+          "name": "网易云音乐",
+          "url": "https://music.163.com"
+        },
+        {
+          "name": "Audible",
+          "url": "https://www.audible.com/"
+        },
+        {
+          "name": "Spotify",
+          "url": "https://www.spotify.com"
+        },
+        {
+          "name": "SoundCloud",
+          "url": "https://soundcloud.com"
+        },
+        {
+          "name": "Apple Music",
+          "url": "https://music.apple.com"
+        }
+      ]
+    },
+    {
+      "name": "云盘与效率工具",
+      "icon": "🧰",
+      "links": [
+        {
+          "name": "阿里云盘",
+          "url": "https://www.alipan.com/"
+        },
+        {
+          "name": "百度网盘",
+          "url": "https://pan.baidu.com/"
+        },
+        {
+          "name": "DeepL",
+          "url": "https://www.deepl.com/"
+        },
+        {
+          "name": "Notion",
+          "url": "https://www.notion.so/"
+        },
+        {
+          "name": "Trello",
+          "url": "https://trello.com/"
+        },
+        {
+          "name": "Dropbox",
+          "url": "https://www.dropbox.com/"
+        },
+        {
+          "name": "Obsidian",
+          "url": "https://obsidian.md/"
+        },
+        {
+          "name": "Google Drive",
+          "url": "https://drive.google.com/"
+        },
+        {
+          "name": "Google Translate",
+          "url": "https://translate.google.com/"
+        }
+      ]
+    },
+    {
+      "name": "游戏平台与资讯",
+      "icon": "🎮",
+      "links": [
+        {
+          "name": "3DM",
+          "url": "https://www.3dmgame.com"
+        },
+        {
+          "name": "GOG",
+          "url": "https://www.gog.com"
+        },
+        {
+          "name": "4399",
+          "url": "https://www.4399.com"
+        },
+        {
+          "name": "7K7K",
+          "url": "https://www.7k7k.com"
+        },
+        {
+          "name": "游民星空",
+          "url": "https://www.gamersky.com"
+        },
+        {
+          "name": "Steam",
+          "url": "https://store.steampowered.com"
+        },
+        {
+          "name": "TapTap",
+          "url": "https://www.taptap.cn"
+        },
+        {
+          "name": "WeGame",
+          "url": "https://www.wegame.com.cn"
+        },
+        {
+          "name": "itch.io",
+          "url": "https://itch.io/"
+        },
+        {
+          "name": "Epic Games",
+          "url": "https://store.epicgames.com"
+        }
+      ]
+    },
+    {
+      "name": "金融与商业",
+      "icon": "📈",
+      "links": [
+        {
+          "name": "雪球",
+          "url": "https://xueqiu.com/"
+        },
+        {
+          "name": "同花顺",
+          "url": "https://www.10jqka.com.cn/"
+        },
+        {
+          "name": "东方财富",
+          "url": "https://www.eastmoney.com/"
+        },
+        {
+          "name": "Bloomberg",
+          "url": "https://www.bloomberg.com/"
+        },
+        {
+          "name": "TradingView",
+          "url": "https://www.tradingview.com/"
+        },
+        {
+          "name": "Yahoo Finance",
+          "url": "https://finance.yahoo.com/"
+        }
+      ]
+    },
+    {
+      "name": "云服务与域名",
+      "icon": "☁️",
+      "links": [
+        {
+          "name": "阿里云",
+          "url": "https://www.aliyun.com/"
+        },
+        {
+          "name": "腾讯云",
+          "url": "https://cloud.tencent.com/"
+        },
+        {
+          "name": "AWS",
+          "url": "https://aws.amazon.com/"
+        },
+        {
+          "name": "Vercel",
+          "url": "https://vercel.com/"
+        },
+        {
+          "name": "GoDaddy",
+          "url": "https://www.godaddy.com/"
+        },
+        {
+          "name": "Namecheap",
+          "url": "https://www.namecheap.com/"
+        },
+        {
+          "name": "Cloudflare",
+          "url": "https://www.cloudflare.com/"
+        }
+      ]
+    }
+  ]
 }
