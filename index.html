@@ -3,350 +3,274 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>我的收藏 · 导航</title>
+  <title>纯净导航 · 无广告主页</title>
   <style>
     :root {
-      --bg: #f5f6f8;
+      --bg: #f4f6f9;
       --panel: #ffffff;
-      --sidebar: #fbfbfc;
-      --text: #1d2129;
-      --muted: #6b7280;
-      --line: #e8eaed;
+      --text: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
       --accent: #2563eb;
-      --accent-soft: #eff4ff;
-      --radius: 18px;
-      --shadow: 0 2px 10px rgba(15, 23, 42, .04);
+      --accent-soft: #eff6ff;
+      --radius: 16px;
+      --shadow: 0 1px 3px rgba(15,23,42,.06);
     }
-
     * { box-sizing: border-box; }
-    html, body { height: 100%; }
     body {
       margin: 0;
       font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
       background: var(--bg);
       color: var(--text);
-      display: flex;
-      overflow: hidden;
     }
 
-    /* ===== 侧边栏 ===== */
-    .sidebar {
-      width: 248px;
-      flex: none;
-      background: var(--sidebar);
-      border-right: 1px solid var(--line);
-      display: flex;
-      flex-direction: column;
-      padding: 20px 14px;
-      overflow-y: auto;
+    /* 顶部搜索区 */
+    .header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      padding: 28px 20px 24px;
     }
-    .brand {
-      font-size: 18px;
-      font-weight: 800;
-      padding: 6px 10px 18px;
-      letter-spacing: .3px;
+    .search-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .logo-line {
       display: flex;
       align-items: center;
-      gap: 8px;
-    }
-    .nav-item {
-      display: flex;
-      align-items: center;
+      justify-content: center;
       gap: 10px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      cursor: pointer;
-      font-size: 14px;
-      color: var(--text);
-      margin-bottom: 2px;
-      transition: background .15s;
+      margin-bottom: 18px;
+      font-size: 20px;
+      font-weight: 800;
     }
-    .nav-item:hover { background: #f0f2f5; }
-    .nav-item.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 700;
-    }
-    .nav-item .icon {
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: #f0f2f5;
-      font-size: 14px;
-      flex: none;
-    }
-    .nav-item.active .icon { background: #dbe8ff; }
-    .nav-item .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .nav-item .count {
-      font-size: 12px;
-      color: var(--muted);
-      background: #eef0f3;
-      padding: 1px 8px;
-      border-radius: 99px;
-      font-variant-numeric: tabular-nums;
-    }
-    .nav-item.active .count { background: #fff; color: var(--accent); }
-
-    /* ===== 主区域 ===== */
-    .main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .topbar {
-      height: 64px;
-      flex: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 24px;
-      gap: 12px;
-      position: relative;
+    .logo-line .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
     }
     .search-box {
-      width: 100%;
-      max-width: 620px;
       display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 99px;
-      padding: 7px 12px;
+      gap: 0;
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 6px;
       box-shadow: var(--shadow);
     }
-    .search-box select, .search-box input {
+    .search-box select, .search-box input, .search-box button {
+      font: inherit;
       border: none;
       outline: none;
       background: transparent;
-      font: inherit;
       color: var(--text);
     }
     .search-box select {
-      font-size: 13px;
-      color: var(--muted);
+      padding: 0 12px;
       border-right: 1px solid var(--line);
-      padding-right: 10px;
       cursor: pointer;
+      font-size: 14px;
+      color: var(--muted);
     }
     .search-box input {
       flex: 1;
-      font-size: 14px;
-      padding: 6px 4px;
+      padding: 12px 14px;
+      font-size: 16px;
     }
-    .top-actions {
-      position: absolute;
-      right: 24px;
-      top: 50%;
-      transform: translateY(-50%);
-      display: flex;
-      gap: 8px;
-    }
-    .btn {
-      border: 1px solid var(--line);
-      background: var(--panel);
-      color: var(--muted);
-      padding: 7px 12px;
+    .search-box button {
+      padding: 0 24px;
       border-radius: 10px;
-      font: inherit;
-      font-size: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
       cursor: pointer;
-      transition: border-color .15s, color .15s;
-    }
-    .btn:hover { border-color: var(--accent); color: var(--accent); }
-
-    .content {
-      flex: 1;
-      overflow-y: auto;
-      padding: 8px 28px 48px;
+      font-size: 14px;
     }
 
+    /* 主体内容 */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+
+    /* 名站推荐 */
     .section-title {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin: 18px 0 12px;
-    }
-    .section-title h2 {
-      font-size: 17px;
-      margin: 0;
-      display: flex;
-      align-items: center;
       gap: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      margin: 28px 0 14px;
+      color: var(--text);
     }
-    .section-title .sub {
-      font-size: 12px;
-      color: var(--muted);
+    .section-title .tag {
+      font-size: 11px;
       font-weight: 400;
-    }
-    .clear-btn {
-      border: none;
-      background: transparent;
       color: var(--muted);
-      font-size: 12px;
-      cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 6px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 2px 8px;
+      border-radius: 99px;
     }
-    .clear-btn:hover { background: #eef0f3; }
-
-    /* ===== 卡片网格 ===== */
-    .grid {
+    .site-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
     }
-    .card {
+    .site-card {
       position: relative;
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 14px 14px;
+      gap: 10px;
+      padding: 12px;
       background: var(--panel);
       border: 1px solid var(--line);
       border-radius: var(--radius);
       text-decoration: none;
       color: var(--text);
       box-shadow: var(--shadow);
-      transition: transform .15s, border-color .15s, box-shadow .15s;
+      transition: border-color .15s, transform .15s;
       min-width: 0;
     }
-    .card:hover {
-      transform: translateY(-2px);
-      border-color: #cfd8e6;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, .08);
+    .site-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
     }
-    .card .favicon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      flex: none;
-      background: #f0f2f5;
+    .site-card .favicon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      background: #f1f5f9;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      font-size: 15px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--muted);
+      flex: none;
     }
-    .card .favicon img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+    .site-card .favicon img {
+      width: 100%; height: 100%; object-fit: cover;
     }
-    .card .info { min-width: 0; flex: 1; }
-    .card .title {
-      font-size: 14px;
-      font-weight: 650;
+    .site-card .name {
+      font-size: 13px;
+      font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .card .desc {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .card .del-card {
+    .site-card .del {
       position: absolute;
-      top: 6px;
-      right: 6px;
-      width: 20px;
-      height: 20px;
+      top: 4px; right: 4px;
+      width: 18px; height: 18px;
       border-radius: 50%;
       border: none;
-      background: #eef0f3;
+      background: #f1f5f9;
       color: var(--muted);
-      font-size: 11px;
+      font-size: 10px;
       cursor: pointer;
       opacity: 0;
-      transition: opacity .15s;
       display: inline-flex;
       align-items: center;
       justify-content: center;
     }
-    .card:hover .del-card { opacity: 1; }
-    .card .del-card:hover { background: #fee2e2; color: #dc2626; }
+    .site-card:hover .del { opacity: 1; }
+    .site-card .del:hover { background: #fee2e2; color: #dc2626; }
 
-    /* 悬浮添加按钮 */
+    /* 分类网格 */
+    .category-block {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .category-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .category-header .count {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+    .link-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .link-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 13px;
+      transition: border-color .15s, background .15s;
+    }
+    .link-chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .link-chip .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent);
+      flex: none;
+    }
+
+    /* 悬浮添加 */
     .fab {
       position: fixed;
       right: 28px;
       bottom: 28px;
-      width: 48px;
-      height: 48px;
+      width: 48px; height: 48px;
       border-radius: 50%;
       border: none;
       background: var(--accent);
       color: #fff;
       font-size: 24px;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(37, 99, 235, .35);
-      transition: transform .15s;
-      z-index: 20;
+      box-shadow: 0 8px 24px rgba(37,99,235,.35);
+      z-index: 10;
     }
-    .fab:hover { transform: scale(1.06); }
 
-    /* 响应式 */
-    @media (max-width: 760px) {
-      .sidebar { width: 200px; }
-      .top-actions { position: static; transform: none; margin-left: auto; }
-      .topbar { flex-wrap: wrap; height: auto; padding: 12px 16px; }
-      .search-box { max-width: none; }
-      .content { padding: 8px 16px 48px; }
-      .grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
-    }
-    @media (max-width: 560px) {
-      body { flex-direction: column; overflow: auto; }
-      .sidebar {
-        width: 100%;
-        flex-direction: row;
-        overflow-x: auto;
-        padding: 10px;
-        border-right: none;
-        border-bottom: 1px solid var(--line);
-      }
-      .brand { display: none; }
-      .nav-item { margin-bottom: 0; white-space: nowrap; }
-      .main { overflow: visible; }
-      .content { overflow: visible; }
+    @media (max-width: 600px) {
+      .site-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+      .search-box { flex-wrap: wrap; }
+      .search-box select { border-right: none; border-bottom: 1px solid var(--line); width: 100%; padding: 8px 12px; }
     }
   </style>
 </head>
 <body>
 
-  <aside class="sidebar" id="sidebar"></aside>
-
-  <div class="main">
-    <div class="topbar">
+  <header class="header">
+    <div class="search-wrap">
+      <div class="logo-line"><span class="dot"></span> 纯净导航</div>
       <form class="search-box" id="searchForm">
         <select id="engine">
           <option value="baidu">百度</option>
           <option value="bing">Bing</option>
           <option value="google">Google</option>
-          <option value="zhihu">知乎</option>
-          <option value="bilibili">B站</option>
+          <option value="sogou">搜狗</option>
+          <option value="360">360搜索</option>
         </select>
         <input id="q" placeholder="输入关键词，回车搜索…" autocomplete="off" />
+        <button type="submit">搜索</button>
       </form>
-      <div class="top-actions">
-        <button class="btn" id="exportBtn">导出</button>
-        <label class="btn">导入<input id="importInput" type="file" accept="application/json" hidden /></label>
-      </div>
     </div>
+  </header>
 
-    <div class="content" id="content"></div>
-  </div>
+  <div class="container" id="app"></div>
 
-  <button class="fab" id="addBtn" title="添加链接">+</button>
+  <button class="fab" id="addBtn" title="添加网址">+</button>
 
 <script>
 const $ = (s) => document.querySelector(s);
@@ -358,42 +282,88 @@ const store = {
   set(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
 };
 
-/* ---------- 默认数据 ---------- */
-const defaultCategories = [
-  { id: "media", icon: "🎬", name: "媒体工具", links: [
-    { name: "高仿宝塔面板", desc: "根据宝塔 UI 重…", url: "https://www.bt.cn" },
-    { name: "文件传输助手", desc: "微信文件传输助手…", url: "https://filehelper.weixin.qq.com" },
-    { name: "大模型排行榜", desc: "大模型评测榜单…", url: "https://lmarena.ai" },
-    { name: "九宫格切图", desc: "将图片分割成九…", url: "https://www.fotojet.com" }
-  ]},
-  { id: "eff", icon: "⚡", name: "效率工具", links: [
-    { name: "DroidDeck", desc: "把 Steam OS…", url: "https://github.com" },
-    { name: "Pcstory", desc: "蘑菇游戏下载器…", url: "https://www.pcstory.com" },
-    { name: "CE修改器", desc: "Cheat Engine…", url: "https://www.cheatengine.org" },
-    { name: "MC导航", desc: "Minecraft 网址…", url: "https://www.minecraft.net" }
-  ]},
-  { id: "visual", icon: "🎨", name: "视觉资源", links: [
-    { name: "消除图片背景", desc: "快速移除或替换…", url: "https://www.remove.bg" },
-    { name: "提取网页图片", desc: "列出与保存网页…", url: "https://imagecyborg.com" },
-    { name: "视频转图片", desc: "从视频文件中…", url: "https://www.videotopicture.com" },
-    { name: "九宫格切图", desc: "将图片分割成九…", url: "https://www.fotojet.com" }
-  ]},
-  { id: "dev", icon: "🔧", name: "开发资源", links: [
-    { name: "GitHub", desc: "代码托管平台", url: "https://github.com" },
-    { name: "MDN", desc: "Web 开发文档", url: "https://developer.mozilla.org" },
-    { name: "Stack Overflow", desc: "开发者问答社区", url: "https://stackoverflow.com" },
-    { name: "Can I use", desc: "浏览器兼容性查询", url: "https://caniuse.com" }
-  ]}
-];
+/* ---------- 默认数据：名站 + 分类 ---------- */
+const defaultData = {
+  famous: [
+    { name: "淘宝", url: "https://www.taobao.com" },
+    { name: "京东", url: "https://www.jd.com" },
+    { name: "天猫", url: "https://www.tmall.com" },
+    { name: "拼多多", url: "https://www.pinduoduo.com" },
+    { name: "B站", url: "https://www.bilibili.com" },
+    { name: "抖音", url: "https://www.douyin.com" },
+    { name: "微博", url: "https://weibo.com" },
+    { name: "知乎", url: "https://www.zhihu.com" },
+    { name: "小红书", url: "https://www.xiaohongshu.com" },
+    { name: "快手", url: "https://www.kuaishou.com" }
+  ],
+  categories: [
+    { name: "新闻资讯", icon: "📰", links: [
+      { name: "新浪新闻", url: "https://news.sina.com.cn" },
+      { name: "腾讯新闻", url: "https://news.qq.com" },
+      { name: "网易新闻", url: "https://news.163.com" },
+      { name: "人民网", url: "https://www.people.com.cn" },
+      { name: "新华网", url: "https://www.xinhuanet.com" },
+      { name: "央视网", url: "https://www.cctv.com" }
+    ]},
+    { name: "视频", icon: "🎬", links: [
+      { name: "爱奇艺", url: "https://www.iqiyi.com" },
+      { name: "腾讯视频", url: "https://v.qq.com" },
+      { name: "优酷", url: "https://www.youku.com" },
+      { name: "B站", url: "https://www.bilibili.com" },
+      { name: "芒果TV", url: "https://www.mgtv.com" },
+      { name: "YouTube", url: "https://www.youtube.com" }
+    ]},
+    { name: "购物", icon: "🛒", links: [
+      { name: "淘宝", url: "https://www.taobao.com" },
+      { name: "京东", url: "https://www.jd.com" },
+      { name: "天猫", url: "https://www.tmall.com" },
+      { name: "苏宁", url: "https://www.suning.com" },
+      { name: "唯品会", url: "https://www.vip.com" },
+      { name: "闲鱼", url: "https://www.goofish.com" }
+    ]},
+    { name: "游戏", icon: "🎮", links: [
+      { name: "Steam", url: "https://store.steampowered.com" },
+      { name: "WeGame", url: "https://www.wegame.com.cn" },
+      { name: "4399", url: "https://www.4399.com" },
+      { name: "7K7K", url: "https://www.7k7k.com" },
+      { name: "TapTap", url: "https://www.taptap.cn" },
+      { name: "Epic", url: "https://store.epicgames.com" }
+    ]},
+    { name: "工具", icon: "🧰", links: [
+      { name: "百度翻译", url: "https://fanyi.baidu.com" },
+      { name: "高德地图", url: "https://ditu.amap.com" },
+      { name: "快递查询", url: "https://www.kuaidi100.com" },
+      { name: "天气", url: "https://weather.com" },
+      { name: "12306", url: "https://www.12306.cn" },
+      { name: "在线计算器", url: "https://www.calculator.net" }
+    ]},
+    { name: "邮箱", icon: "📧", links: [
+      { name: "QQ邮箱", url: "https://mail.qq.com" },
+      { name: "163邮箱", url: "https://mail.163.com" },
+      { name: "Gmail", url: "https://mail.google.com" },
+      { name: "Outlook", url: "https://outlook.live.com" }
+    ]},
+    { name: "生活", icon: "🏠", links: [
+      { name: "58同城", url: "https://www.58.com" },
+      { name: "携程", url: "https://www.ctrip.com" },
+      { name: "链家", url: "https://www.lianjia.com" },
+      { name: "美团", url: "https://www.meituan.com" },
+      { name: "大众点评", url: "https://www.dianping.com" }
+    ]},
+    { name: "社区", icon: "💬", links: [
+      { name: "百度贴吧", url: "https://tieba.baidu.com" },
+      { name: "豆瓣", url: "https://www.douban.com" },
+      { name: "虎扑", url: "https://www.hupu.com" },
+      { name: "NGA", url: "https://bbs.nga.cn" },
+      { name: "V2EX", url: "https://www.v2ex.com" }
+    ]}
+  ]
+};
 
-let data = store.get("fav_nav_data_v1", null) || { categories: defaultCategories };
-let recent = store.get("fav_nav_recent_v1", []);
-let activeCategory = "all";
+let data = store.get("clean_nav_360_v1", null) || defaultData;
 
-function saveData() { store.set("fav_nav_data_v1", data); }
-function saveRecent() { store.set("fav_nav_recent_v1", recent); }
+function saveData() { store.set("clean_nav_360_v1", data); }
 
-/* ---------- 工具函数 ---------- */
 function escapeHtml(s = "") {
   return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 }
@@ -409,153 +379,93 @@ function faviconHtml(url, name) {
   return `<span class="favicon">${initial}${img}</span>`;
 }
 
-/* ---------- 渲染侧边栏 ---------- */
-function renderSidebar() {
-  const total = data.categories.reduce((sum, c) => sum + c.links.length, 0);
-  let html = `<div class="brand">🗂 我的收藏</div>`;
-  html += navItem("all", "🧭", "全部", total, activeCategory === "all");
-  data.categories.forEach(c => {
-    html += navItem(c.id, c.icon, c.name, c.links.length, activeCategory === c.id);
-  });
-  $("#sidebar").innerHTML = html;
-
-  document.querySelectorAll(".nav-item").forEach(el => {
-    el.onclick = () => {
-      activeCategory = el.dataset.id;
-      renderAll();
-    };
-  });
-}
-function navItem(id, icon, name, count, active) {
-  return `<div class="nav-item ${active ? "active" : ""}" data-id="${id}">
-    <span class="icon">${icon}</span>
-    <span class="name">${escapeHtml(name)}</span>
-    <span class="count">${count}</span>
-  </div>`;
-}
-
-/* ---------- 渲染卡片 ---------- */
-function cardHtml(link) {
-  return `<a class="card" href="${escapeHtml(link.url)}" target="_blank" rel="noopener" data-url="${escapeHtml(link.url)}">
-    ${faviconHtml(link.url, link.name)}
-    <div class="info">
-      <div class="title">${escapeHtml(link.name)}</div>
-      <div class="desc">${escapeHtml(link.desc || hostOf(link.url))}</div>
-    </div>
-    <button class="del-card" title="删除">✕</button>
-  </a>`;
-}
-
-function renderContent() {
-  const box = $("#content");
-  const showRecent = activeCategory === "all" && recent.length;
+/* ---------- 渲染 ---------- */
+function render() {
+  const app = $("#app");
   let html = "";
 
-  if (showRecent) {
-    html += `<div class="section-title">
-      <h2>🕘 最近访问 <span class="sub">${recent.length}</span></h2>
-      <button class="clear-btn" id="clearRecent">清空</button>
-    </div>
-    <div class="grid">${recent.map(r => cardHtml(r)).join("")}</div>`;
-  }
+  // 名站推荐
+  html += `<div class="section-title">🔥 名站推荐</div>`;
+  html += `<div class="site-grid">`;
+  data.famous.forEach((site, idx) => {
+    html += `<a class="site-card" href="${escapeHtml(site.url)}" target="_blank" rel="noopener">
+      ${faviconHtml(site.url, site.name)}
+      <span class="name">${escapeHtml(site.name)}</span>
+      <button class="del" data-famous="${idx}" title="删除">✕</button>
+    </a>`;
+  });
+  html += `</div>`;
 
-  if (activeCategory === "all") {
-    data.categories.forEach(cat => {
-      html += `<div class="section-title">
-        <h2>${cat.icon} ${escapeHtml(cat.name)} <span class="sub">${cat.links.length}</span></h2>
-      </div>
-      <div class="grid">${cat.links.map(cardHtml).join("") || emptyHint()}</div>`;
+  // 分类导航
+  data.categories.forEach((cat, ci) => {
+    html += `<div class="category-block">
+      <div class="category-header">${cat.icon} ${escapeHtml(cat.name)} <span class="count">${cat.links.length}</span></div>
+      <div class="link-list">`;
+    cat.links.forEach((link, li) => {
+      html += `<a class="link-chip" href="${escapeHtml(link.url)}" target="_blank" rel="noopener">
+        <span class="dot"></span>${escapeHtml(link.name)}
+        <button class="del" data-cat="${ci}" data-link="${li}" title="删除" style="opacity:0;width:16px;height:16px;border-radius:50%;border:none;background:#f1f5f9;color:#64748b;font-size:9px;cursor:pointer;margin-left:4px;">✕</button>
+      </a>`;
     });
-  } else {
-    const cat = data.categories.find(c => c.id === activeCategory);
-    if (cat) {
-      html += `<div class="section-title">
-        <h2>${cat.icon} ${escapeHtml(cat.name)} <span class="sub">${cat.links.length}</span></h2>
-      </div>
-      <div class="grid">${cat.links.map(cardHtml).join("") || emptyHint()}</div>`;
-    }
-  }
-
-  box.innerHTML = html;
-
-  // 卡片点击 -> 记录最近访问
-  box.querySelectorAll(".card").forEach(el => {
-    el.onclick = (e) => {
-      if (e.target.closest(".del-card")) return;
-      recordRecent(el.dataset.url);
-    };
+    html += `</div></div>`;
   });
 
-  // 删除卡片
-  box.querySelectorAll(".del-card").forEach(btn => {
+  app.innerHTML = html;
+
+  // 删除名站
+  app.querySelectorAll('[data-famous]').forEach(btn => {
     btn.onclick = (e) => {
       e.preventDefault();
       e.stopPropagation();
-      const url = btn.closest(".card").dataset.url;
-      deleteLink(url);
+      const idx = Number(btn.dataset.famous);
+      data.famous.splice(idx, 1);
+      saveData();
+      render();
     };
   });
 
-  // 清空最近访问
-  const clearBtn = $("#clearRecent");
-  if (clearBtn) {
-    clearBtn.onclick = () => {
-      recent = [];
-      saveRecent();
-      renderContent();
+  // 删除分类内链接
+  app.querySelectorAll('[data-cat]').forEach(btn => {
+    btn.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const ci = Number(btn.dataset.cat);
+      const li = Number(btn.dataset.link);
+      data.categories[ci].links.splice(li, 1);
+      saveData();
+      render();
     };
-  }
-}
-
-function emptyHint() {
-  return `<div style="grid-column:1/-1;padding:20px;color:var(--muted);font-size:13px;">这个分类还没有链接，点右下角 + 添加。</div>`;
-}
-
-/* ---------- 最近访问 ---------- */
-function recordRecent(url) {
-  const found = data.categories.flatMap(c => c.links).find(l => l.url === url);
-  if (!found) return;
-  recent = recent.filter(r => r.url !== url);
-  recent.unshift({ name: found.name, desc: found.desc, url: found.url });
-  recent = recent.slice(0, 8);
-  saveRecent();
-}
-
-/* ---------- 删除链接 ---------- */
-function deleteLink(url) {
-  let removed = false;
-  data.categories.forEach(cat => {
-    const before = cat.links.length;
-    cat.links = cat.links.filter(l => l.url !== url);
-    if (cat.links.length !== before) removed = true;
   });
-  if (!removed) return;
-  saveData();
-  recent = recent.filter(r => r.url !== url);
-  saveRecent();
-  renderAll();
+
+  // 显示删除按钮
+  app.querySelectorAll(".link-chip").forEach(chip => {
+    chip.onmouseenter = () => { chip.querySelector(".del").style.opacity = 1; };
+    chip.onmouseleave = () => { chip.querySelector(".del").style.opacity = 0; };
+  });
 }
 
-/* ---------- 添加链接 ---------- */
+/* ---------- 添加网址 ---------- */
 $("#addBtn").onclick = () => {
-  const name = prompt("链接名称：");
+  const name = prompt("网站名称：");
   if (!name) return;
   let url = prompt("网址：");
   if (!url) return;
   if (!/^https?:\/\//i.test(url)) url = "https://" + url;
-  const desc = prompt("一句简介（可留空）：") || "";
-
-  const catName = prompt("放到哪个分类？输入已有分类名，或输入新分类名：");
-  if (!catName) return;
-
-  let cat = data.categories.find(c => c.name === catName);
-  if (!cat) {
-    cat = { id: "cat_" + Date.now(), icon: "📁", name: catName, links: [] };
-    data.categories.push(cat);
+  const catName = prompt("放到哪个分类？（输入分类名，如“工具”；留空则放到名站推荐）");
+  if (catName && catName.trim()) {
+    const cat = data.categories.find(c => c.name === catName.trim());
+    if (cat) {
+      cat.links.push({ name: name.trim(), url });
+      saveData();
+      render();
+      return;
+    }
+    alert("没有找到这个分类，请检查分类名。已取消添加。");
+    return;
   }
-  cat.links.push({ name, desc, url });
+  data.famous.push({ name: name.trim(), url });
   saveData();
-  renderAll();
+  render();
 };
 
 /* ---------- 搜索 ---------- */
@@ -567,51 +477,13 @@ $("#searchForm").onsubmit = (e) => {
     baidu: "https://www.baidu.com/s?wd=",
     bing: "https://www.bing.com/search?q=",
     google: "https://www.google.com/search?q=",
-    zhihu: "https://www.zhihu.com/search?type=content&q=",
-    bilibili: "https://search.bilibili.com/all?keyword="
+    sogou: "https://www.sogou.com/web?query=",
+    "360": "https://www.so.com/s?q="
   };
   location.href = engines[$("#engine").value] + encodeURIComponent(q);
 };
 
-/* ---------- 导入导出 ---------- */
-$("#exportBtn").onclick = () => {
-  const payload = { categories: data.categories, recent };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "favorites-nav-backup.json";
-  a.click();
-};
-
-$("#importInput").onchange = (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const parsed = JSON.parse(reader.result);
-      if (parsed.categories) {
-        data.categories = parsed.categories;
-        saveData();
-      }
-      if (parsed.recent) {
-        recent = parsed.recent;
-        saveRecent();
-      }
-      activeCategory = "all";
-      renderAll();
-      alert("导入成功");
-    } catch { alert("JSON 格式有误"); }
-  };
-  reader.readAsText(file);
-};
-
-/* ---------- 启动 ---------- */
-function renderAll() {
-  renderSidebar();
-  renderContent();
-}
-renderAll();
+render();
 </script>
 </body>
 </html>
