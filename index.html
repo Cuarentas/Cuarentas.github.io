@@ -216,7 +216,6 @@
     }
     .fav-add-btn:hover { background: #dc2626; transform: translateY(-1px); }
 
-    /* 我的收藏子文件夹 */
     .fav-folders {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -558,22 +557,27 @@ const defaultData = {
       { name: "eBay", url: "https://www.ebay.com/" },
       { name: "AliExpress", url: "https://www.aliexpress.com/" }
     ]},
-    { name: "AI工具", icon: "🤖", links: [
-      { name: "Grok", url: "https://grok.com/" },
-      { name: "Kimi", url: "https://kimi.moonshot.cn" },
-      { name: "豆包", url: "https://www.doubao.com" },
-      { name: "Claude", url: "https://claude.ai" },
-      { name: "Gemini", url: "https://gemini.google.com" },
-      { name: "ChatGPT", url: "https://chat.openai.com" },
-      { name: "DeepSeek", url: "https://chat.deepseek.com" },
-      { name: "文心一言", url: "https://yiyan.baidu.com" },
-      { name: "通义千问", url: "https://tongyi.aliyun.com" },
-      { name: "腾讯元宝", url: "https://yuanbao.tencent.com" },
-      { name: "Perplexity", url: "https://www.perplexity.ai" },
-      { name: "秘塔AI搜索", url: "https://metaso.cn" },
-      { name: "Midjourney", url: "https://www.midjourney.com/" },
-      { name: "Hugging Face", url: "https://huggingface.co/" },
-      { name: "Cursor", url: "https://www.cursor.com/" }
+    { name: "云服务与域名", icon: "☁️", links: [
+      { name: "Oracle Cloud", url: "https://www.oracle.com/cloud/free/" },
+      { name: "Google Cloud", url: "https://cloud.google.com/free" },
+      { name: "ClouDNS", url: "https://www.cloudns.net/" },
+      { name: "花生壳", url: "https://hsk.oray.com/" },
+      { name: "FreeDNS", url: "https://freedns.afraid.org/" },
+      { name: "Cloudflare Pages", url: "https://pages.cloudflare.com/" },
+      { name: "Vercel", url: "https://vercel.com/" },
+      { name: "Netlify", url: "https://www.netlify.com/" },
+      { name: "Render", url: "https://render.com/" },
+      { name: "Firebase Hosting", url: "https://firebase.google.com/products/hosting" },
+      { name: "InfinityFree", url: "https://www.infinityfree.com/" },
+      { name: "Cloudflare Workers", url: "https://workers.cloudflare.com/" },
+      { name: "Vercel Edge", url: "https://vercel.com/features/edge-functions" },
+      { name: "AWS Lambda", url: "https://aws.amazon.com/lambda/" },
+      { name: "华为云 FunctionGraph", url: "https://www.huaweicloud.com/product/functiongraph.html" },
+      { name: "Cloudflare Tunnel", url: "https://www.cloudflare.com/products/tunnel/" },
+      { name: "frp", url: "https://github.com/fatedier/frp" },
+      { name: "NPS", url: "https://github.com/ehang-io/nps" },
+      { name: "free-for.dev", url: "https://free-for.dev/" },
+      { name: "FreeDev", url: "https://usoldfish.github.io/freefordev/" }
     ]},
     { name: "设计创意与素材", icon: "🎨", links: [
       { name: "Figma", url: "https://www.figma.com/" },
@@ -689,24 +693,114 @@ const defaultData = {
       { name: "Bloomberg", url: "https://www.bloomberg.com/" },
       { name: "Yahoo Finance", url: "https://finance.yahoo.com/" }
     ]},
-    { name: "云服务与域名", icon: "☁️", links: [
-      { name: "阿里云", url: "https://www.aliyun.com/" },
-      { name: "腾讯云", url: "https://cloud.tencent.com/" },
-      { name: "AWS", url: "https://aws.amazon.com/" },
-      { name: "Vercel", url: "https://vercel.com/" },
-      { name: "Cloudflare", url: "https://www.cloudflare.com/" },
-      { name: "Namecheap", url: "https://www.namecheap.com/" },
-      { name: "GoDaddy", url: "https://www.godaddy.com/" }
+    { name: "AI工具", icon: "🤖", links: [
+      { name: "ChatGPT", url: "https://chat.openai.com/" },
+      { name: "Claude", url: "https://claude.ai/" },
+      { name: "Gemini", url: "https://gemini.google.com/" },
+      { name: "DeepSeek", url: "https://chat.deepseek.com/" },
+      { name: "Kimi", url: "https://kimi.moonshot.cn/" },
+      { name: "豆包", url: "https://www.doubao.com/" },
+      { name: "通义千问", url: "https://tongyi.aliyun.com/" },
+      { name: "文心一言", url: "https://yiyan.baidu.com/" },
+      { name: "腾讯元宝", url: "https://yuanbao.tencent.com/" },
+      { name: "智谱清言", url: "https://chatglm.cn/" },
+      { name: "讯飞星火", url: "https://xinghuo.xfyun.cn/" },
+      { name: "Grok", url: "https://grok.com/" },
+      { name: "Meta AI", url: "https://www.meta.ai/" },
+      { name: "Qwen Chat", url: "https://chat.qwen.ai/" },
+      { name: "Perplexity", url: "https://www.perplexity.ai/" },
+      { name: "秘塔AI搜索", url: "https://metaso.cn/" },
+      { name: "Genspark", url: "https://www.genspark.ai/" },
+      { name: "天工AI搜索", url: "https://www.tiangong.cn/" },
+      { name: "Duck.ai", url: "https://duck.ai/" },
+      { name: "Cursor", url: "https://www.cursor.com/" },
+      { name: "GitHub Copilot", url: "https://github.com/features/copilot" },
+      { name: "Trae", url: "https://www.trae.com.cn/" },
+      { name: "Windsurf", url: "https://codeium.com/windsurf" },
+      { name: "CodeWhisperer", url: "https://aws.amazon.com/codewhisperer/" },
+      { name: "文心快码", url: "https://comate.baidu.com/" },
+      { name: "OpenCode", url: "https://opencode.ai/" },
+      { name: "Aider", url: "https://aider.chat/" },
+      { name: "Midjourney", url: "https://www.midjourney.com/" },
+      { name: "DALL·E 3", url: "https://openai.com/dall-e-3/" },
+      { name: "Stable Diffusion", url: "https://stability.ai/" },
+      { name: "FLUX", url: "https://blackforestlabs.ai/" },
+      { name: "Ideogram", url: "https://ideogram.ai/" },
+      { name: "Adobe Firefly", url: "https://www.adobe.com/products/firefly.html" },
+      { name: "即梦 Dreamina", url: "https://jimeng.jianying.com/" },
+      { name: "文心一格", url: "https://yige.baidu.com/" },
+      { name: "美图设计室", url: "https://www.designkit.com/" },
+      { name: "Recraft", url: "https://www.recraft.ai/" },
+      { name: "可灵AI", url: "https://klingai.kuaishou.com/" },
+      { name: "Runway", url: "https://runwayml.com/" },
+      { name: "Pika", url: "https://pika.art/" },
+      { name: "Luma Dream Machine", url: "https://lumalabs.ai/dream-machine" },
+      { name: "海螺视频", url: "https://hailuoai.com/video" },
+      { name: "Vidu", url: "https://www.vidu.cn/" },
+      { name: "Google Vids", url: "https://vids.google.com/" },
+      { name: "Seedance", url: "https://seedance.ai/" },
+      { name: "Suno", url: "https://suno.com/" },
+      { name: "Udio", url: "https://www.udio.com/" },
+      { name: "ElevenLabs", url: "https://elevenlabs.io/" },
+      { name: "海绵音乐", url: "https://www.haimianmusic.com/" },
+      { name: "Stable Audio", url: "https://stableaudio.com/" },
+      { name: "Gamma", url: "https://gamma.app/" },
+      { name: "Napkin", url: "https://www.napkin.ai/" },
+      { name: "通义听悟", url: "https://tingwu.aliyun.com/" },
+      { name: "DeepL", url: "https://www.deepl.com/" },
+      { name: "千问办公", url: "https://qwenwork.aliyun.com/" },
+      { name: "腾讯 WorkBuddy", url: "https://workbuddy.tencent.com/" },
+      { name: "知序AI", url: "https://www.zhixu.ai/" },
+      { name: "Coze 扣子", url: "https://www.coze.cn/" },
+      { name: "Dify", url: "https://dify.ai/" },
+      { name: "腾讯元器", url: "https://yuanqi.tencent.com/" },
+      { name: "Copilot Studio", url: "https://www.microsoft.com/en-us/microsoft-copilot/microsoft-copilot-studio" },
+      { name: "LangFlow", url: "https://www.langflow.org/" },
+      { name: "Flowise", url: "https://flowiseai.com/" },
+      { name: "n8n", url: "https://n8n.io/" }
     ]},
     { name: "我的收藏", icon: "⭐", folders: defaultFavFolders(), links: [] }
   ]
 };
 
-const dataKey = "clean_nav_360_v8";
+const dataKey = "clean_nav_360_v9";
+const oldDataKey = "clean_nav_360_v8";
 const passKey = "clean_nav_360_pass";
 const DEFAULT_PASS = "123456";
 
-let data = store.get(dataKey, null) || JSON.parse(JSON.stringify(defaultData));
+function buildInitialData() {
+  const fresh = JSON.parse(JSON.stringify(defaultData));
+  const old = store.get(oldDataKey, null);
+  if (old && Array.isArray(old.categories)) {
+    const oldFav = old.categories.find(c => c.name === "我的收藏");
+    if (oldFav) {
+      const newFav = fresh.categories.find(c => c.name === "我的收藏");
+      if (Array.isArray(oldFav.folders) && oldFav.folders.length) {
+        oldFav.folders.forEach(of => {
+          if (of && of.name && Array.isArray(of.links) && of.links.length) {
+            let nf = newFav.folders.find(f => f.name === of.name);
+            if (!nf) {
+              nf = { name: of.name, icon: of.icon || "📁", links: [] };
+              newFav.folders.push(nf);
+            }
+            of.links.forEach(l => {
+              if (l && l.url && !nf.links.some(x => x.url === l.url)) nf.links.push(l);
+            });
+          }
+        });
+      }
+      if (Array.isArray(oldFav.links) && oldFav.links.length) {
+        const defFolder = newFav.folders[0];
+        oldFav.links.forEach(l => {
+          if (l && l.url && !defFolder.links.some(x => x.url === l.url)) defFolder.links.push(l);
+        });
+      }
+    }
+  }
+  return fresh;
+}
+
+let data = store.get(dataKey, null) || buildInitialData();
 let editing = false;
 let pendingFavs = [];
 
@@ -726,7 +820,6 @@ function ensureMyFav() {
   if (!fav.folders.length) {
     fav.folders = defaultFavFolders();
   }
-  // 迁移旧版平铺 links 到默认收藏文件夹
   if (Array.isArray(fav.links) && fav.links.length) {
     let def = fav.folders[0];
     if (!Array.isArray(def.links)) def.links = [];
@@ -946,7 +1039,6 @@ function render() {
       return;
     }
 
-    // 普通分类
     html += `<div class="category-block">
       <div class="category-header">${cat.icon} ${escapeHtml(cat.name)} <span class="count">${cat.links.length}</span></div>
       <div class="link-list">`;
@@ -970,7 +1062,6 @@ function render() {
   const favAddBtn = $("#favAddBtn");
   if (favAddBtn) favAddBtn.onclick = () => openAddModal();
 
-  // 普通分类、新闻名站删除
   app.querySelectorAll(".del-btn").forEach(btn => {
     btn.onclick = (e) => {
       e.preventDefault(); e.stopPropagation();
@@ -992,7 +1083,6 @@ function render() {
     };
   });
 
-  // 我的收藏内移动链接
   app.querySelectorAll(".move-btn").forEach(btn => {
     btn.onclick = (e) => {
       e.preventDefault(); e.stopPropagation();
@@ -1017,7 +1107,6 @@ function render() {
     };
   });
 
-  // 文件夹操作：添加、重命名、删除
   app.querySelectorAll("[data-folder-add]").forEach(btn => {
     btn.onclick = () => {
       if (!editing) return;
@@ -1060,7 +1149,6 @@ function render() {
   });
 }
 
-/* 管理模式 */
 const passModal = $("#passModal");
 const passInput = $("#passInput");
 const passError = $("#passError");
@@ -1157,7 +1245,6 @@ $("#newPassSave").onclick = () => {
 };
 newPassInput.onkeydown = (e) => { if (e.key === "Enter") $("#newPassSave").click(); };
 
-/* 添加网址弹窗 */
 const modal = $("#addModal");
 const mCat = $("#mCat");
 const addModalTitle = $("#addModalTitle");
@@ -1242,7 +1329,6 @@ $("#mSave").onclick = () => {
   render();
 };
 
-/* 搜索 */
 $("#searchForm").onsubmit = (e) => {
   e.preventDefault();
   const q = $("#q").value.trim();
@@ -1251,7 +1337,6 @@ $("#searchForm").onsubmit = (e) => {
   location.href = cur.url + encodeURIComponent(q);
 };
 
-/* 导入导出 */
 $("#exportBtn").onclick = () => {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
