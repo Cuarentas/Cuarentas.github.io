@@ -160,12 +160,18 @@
     }
     .favicon.has-img .fallback { display: none; }
 
-    .categories-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
     @media (max-width: 900px) { .categories-grid { grid-template-columns: 1fr; } }
 
     .category-block {
       background: var(--panel); border: 1px solid var(--line);
       border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column;
     }
     .category-block.fav-block { border-color: #fecaca; }
     .category-header {
@@ -180,17 +186,19 @@
       align-items: center;
       gap: 6px;
     }
+
     .bm-btn {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 4px 11px;
+      justify-content: center;
+      width: 28px;
+      height: 26px;
+      padding: 0;
       border-radius: 8px;
       background: #f97316;
       color: #fff !important;
       text-decoration: none;
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 13px;
       cursor: grab;
       box-shadow: 0 2px 8px rgba(249,115,22,.3);
       user-select: none;
@@ -438,6 +446,9 @@ const store = {
   set(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
 };
 
+const SYNC_WORKER_URL = "https://gerenzhuye.xiaohuaxan.workers.dev/";
+const SYNC_KEY = "xiaohuaxan";
+
 const engines = [
   { id: "baidu",    name: "百度",   host: "www.baidu.com",    color: "#2932e1", url: "https://www.baidu.com/s?wd=" },
   { id: "bing",     name: "Bing",   host: "www.bing.com",     color: "#008373", url: "https://www.bing.com/search?q=" },
@@ -558,26 +569,18 @@ const defaultData = {
       { name: "AliExpress", url: "https://www.aliexpress.com/" }
     ]},
     { name: "云服务与域名", icon: "☁️", links: [
-      { name: "Oracle Cloud", url: "https://www.oracle.com/cloud/free/" },
-      { name: "Google Cloud", url: "https://cloud.google.com/free" },
+      { name: "Vercel", url: "https://vercel.com/" },
+      { name: "Render", url: "https://render.com/" },
+      { name: "Netlify", url: "https://www.netlify.com/" },
       { name: "ClouDNS", url: "https://www.cloudns.net/" },
       { name: "花生壳", url: "https://hsk.oray.com/" },
-      { name: "FreeDNS", url: "https://freedns.afraid.org/" },
-      { name: "Cloudflare Pages", url: "https://pages.cloudflare.com/" },
-      { name: "Vercel", url: "https://vercel.com/" },
-      { name: "Netlify", url: "https://www.netlify.com/" },
-      { name: "Render", url: "https://render.com/" },
-      { name: "Firebase Hosting", url: "https://firebase.google.com/products/hosting" },
-      { name: "InfinityFree", url: "https://www.infinityfree.com/" },
-      { name: "Cloudflare Workers", url: "https://workers.cloudflare.com/" },
-      { name: "Vercel Edge", url: "https://vercel.com/features/edge-functions" },
       { name: "AWS Lambda", url: "https://aws.amazon.com/lambda/" },
-      { name: "华为云 FunctionGraph", url: "https://www.huaweicloud.com/product/functiongraph.html" },
-      { name: "Cloudflare Tunnel", url: "https://www.cloudflare.com/products/tunnel/" },
-      { name: "frp", url: "https://github.com/fatedier/frp" },
-      { name: "NPS", url: "https://github.com/ehang-io/nps" },
-      { name: "free-for.dev", url: "https://free-for.dev/" },
-      { name: "FreeDev", url: "https://usoldfish.github.io/freefordev/" }
+      { name: "Oracle Cloud", url: "https://www.oracle.com/cloud/free/" },
+      { name: "Google Cloud", url: "https://cloud.google.com/free" },
+      { name: "Firebase Hosting", url: "https://firebase.google.com/products/hosting" },
+      { name: "Cloudflare Pages", url: "https://pages.cloudflare.com/" },
+      { name: "Cloudflare Workers", url: "https://workers.cloudflare.com/" },
+      { name: "Cloudflare Tunnel", url: "https://www.cloudflare.com/products/tunnel/" }
     ]},
     { name: "设计创意与素材", icon: "🎨", links: [
       { name: "Figma", url: "https://www.figma.com/" },
@@ -694,70 +697,34 @@ const defaultData = {
       { name: "Yahoo Finance", url: "https://finance.yahoo.com/" }
     ]},
     { name: "AI工具", icon: "🤖", links: [
-      { name: "ChatGPT", url: "https://chat.openai.com/" },
+      { name: "豆包", url: "https://www.doubao.com/" },
+      { name: "Kimi", url: "https://kimi.moonshot.cn/" },
+      { name: "Grok", url: "https://grok.com/" },
+      { name: "Dify", url: "https://dify.ai/" },
+      { name: "Suno", url: "https://suno.com/" },
+      { name: "Pika", url: "https://pika.art/" },
+      { name: "Trae", url: "https://www.trae.com.cn/" },
+      { name: "Gamma", url: "https://gamma.app/" },
+      { name: "Cursor", url: "https://www.cursor.com/" },
       { name: "Claude", url: "https://claude.ai/" },
       { name: "Gemini", url: "https://gemini.google.com/" },
+      { name: "Runway", url: "https://runwayml.com/" },
+      { name: "ChatGPT", url: "https://chat.openai.com/" },
       { name: "DeepSeek", url: "https://chat.deepseek.com/" },
-      { name: "Kimi", url: "https://kimi.moonshot.cn/" },
-      { name: "豆包", url: "https://www.doubao.com/" },
+      { name: "即梦AI", url: "https://jimeng.jianying.com/" },
+      { name: "可灵AI", url: "https://klingai.kuaishou.com/" },
       { name: "通义千问", url: "https://tongyi.aliyun.com/" },
       { name: "文心一言", url: "https://yiyan.baidu.com/" },
       { name: "腾讯元宝", url: "https://yuanbao.tencent.com/" },
-      { name: "智谱清言", url: "https://chatglm.cn/" },
       { name: "讯飞星火", url: "https://xinghuo.xfyun.cn/" },
-      { name: "Grok", url: "https://grok.com/" },
-      { name: "Meta AI", url: "https://www.meta.ai/" },
-      { name: "Qwen Chat", url: "https://chat.qwen.ai/" },
+      { name: "文心快码", url: "https://comate.baidu.com/" },
+      { name: "海螺视频", url: "https://hailuoai.com/video" },
+      { name: "Midjourney", url: "https://www.midjourney.com/" },
       { name: "Perplexity", url: "https://www.perplexity.ai/" },
       { name: "秘塔AI搜索", url: "https://metaso.cn/" },
-      { name: "Genspark", url: "https://www.genspark.ai/" },
-      { name: "天工AI搜索", url: "https://www.tiangong.cn/" },
-      { name: "Duck.ai", url: "https://duck.ai/" },
-      { name: "Cursor", url: "https://www.cursor.com/" },
-      { name: "GitHub Copilot", url: "https://github.com/features/copilot" },
-      { name: "Trae", url: "https://www.trae.com.cn/" },
-      { name: "Windsurf", url: "https://codeium.com/windsurf" },
-      { name: "CodeWhisperer", url: "https://aws.amazon.com/codewhisperer/" },
-      { name: "文心快码", url: "https://comate.baidu.com/" },
-      { name: "OpenCode", url: "https://opencode.ai/" },
-      { name: "Aider", url: "https://aider.chat/" },
-      { name: "Midjourney", url: "https://www.midjourney.com/" },
-      { name: "DALL·E 3", url: "https://openai.com/dall-e-3/" },
-      { name: "Stable Diffusion", url: "https://stability.ai/" },
-      { name: "FLUX", url: "https://blackforestlabs.ai/" },
-      { name: "Ideogram", url: "https://ideogram.ai/" },
-      { name: "Adobe Firefly", url: "https://www.adobe.com/products/firefly.html" },
-      { name: "即梦 Dreamina", url: "https://jimeng.jianying.com/" },
-      { name: "文心一格", url: "https://yige.baidu.com/" },
-      { name: "美图设计室", url: "https://www.designkit.com/" },
-      { name: "Recraft", url: "https://www.recraft.ai/" },
-      { name: "可灵AI", url: "https://klingai.kuaishou.com/" },
-      { name: "Runway", url: "https://runwayml.com/" },
-      { name: "Pika", url: "https://pika.art/" },
-      { name: "Luma Dream Machine", url: "https://lumalabs.ai/dream-machine" },
-      { name: "海螺视频", url: "https://hailuoai.com/video" },
-      { name: "Vidu", url: "https://www.vidu.cn/" },
-      { name: "Google Vids", url: "https://vids.google.com/" },
-      { name: "Seedance", url: "https://seedance.ai/" },
-      { name: "Suno", url: "https://suno.com/" },
-      { name: "Udio", url: "https://www.udio.com/" },
-      { name: "ElevenLabs", url: "https://elevenlabs.io/" },
-      { name: "海绵音乐", url: "https://www.haimianmusic.com/" },
-      { name: "Stable Audio", url: "https://stableaudio.com/" },
-      { name: "Gamma", url: "https://gamma.app/" },
-      { name: "Napkin", url: "https://www.napkin.ai/" },
-      { name: "通义听悟", url: "https://tingwu.aliyun.com/" },
-      { name: "DeepL", url: "https://www.deepl.com/" },
-      { name: "千问办公", url: "https://qwenwork.aliyun.com/" },
-      { name: "腾讯 WorkBuddy", url: "https://workbuddy.tencent.com/" },
-      { name: "知序AI", url: "https://www.zhixu.ai/" },
       { name: "Coze 扣子", url: "https://www.coze.cn/" },
-      { name: "Dify", url: "https://dify.ai/" },
-      { name: "腾讯元器", url: "https://yuanqi.tencent.com/" },
-      { name: "Copilot Studio", url: "https://www.microsoft.com/en-us/microsoft-copilot/microsoft-copilot-studio" },
-      { name: "LangFlow", url: "https://www.langflow.org/" },
-      { name: "Flowise", url: "https://flowiseai.com/" },
-      { name: "n8n", url: "https://n8n.io/" }
+      { name: "ElevenLabs", url: "https://elevenlabs.io/" },
+      { name: "GitHub Copilot", url: "https://github.com/features/copilot" }
     ]},
     { name: "我的收藏", icon: "⭐", folders: defaultFavFolders(), links: [] }
   ]
@@ -885,23 +852,78 @@ function showToast(msg) {
 }
 
 function buildBookmarkletHref() {
-  const base = location.origin + location.pathname;
-  const code = `javascript:(function(){var u=encodeURIComponent(location.href),t=encodeURIComponent(document.title),w=window.open('','_blank');if(w){w.location.href='${base}#add='+u+'&amp;title='+t;}else{location.href='${base}#add='+u+'&amp;title='+t;}})()`;
-  return code;
-}
-
-function consumeBookmarklet() {
-  if (!location.hash || !location.hash.startsWith("#add=")) return;
-  try {
-    const params = new URLSearchParams(location.hash.slice(1));
-    const url = params.get("add");
-    const title = params.get("title") || hostOf(url) || "新收藏";
-    if (url && /^https?:\/\//i.test(url)) {
-      history.replaceState(null, "", location.pathname + location.search);
-      openAddModal({ prefillName: title.slice(0, 60), prefillUrl: url });
-      showToast("已抓取网页，请选择子文件夹后保存（未进管理模式时为临时收藏）。");
-    }
-  } catch {}
+  const raw = `(function(){
+    if(window.__cnBox){window.__cnBox.remove();window.__cnBox=null;return;}
+    var W=${JSON.stringify(SYNC_WORKER_URL)},K=${JSON.stringify(SYNC_KEY)};
+    var u=location.href,t=(document.title||u).slice(0,60);
+    var root=document.createElement('div');
+    root.style.cssText='position:fixed;top:20px;right:20px;z-index:2147483647';
+    document.documentElement.appendChild(root);
+    window.__cnBox=root;
+    var sh=root.attachShadow({mode:'open'});
+    function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+    sh.innerHTML='<style>*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}'
+      +'.box{width:320px;background:#fff;color:#1e293b;border:1px solid #e2e8f0;border-radius:14px;padding:14px;box-shadow:0 12px 32px rgba(15,23,42,.2)}'
+      +'.box h4{margin:0 0 10px;font-size:14px;font-weight:800}'
+      +'.box label{display:block;font-size:11px;color:#64748b;margin:8px 0 3px}'
+      +'.box input,.box select{width:100%;padding:7px 8px;border:1px solid #e2e8f0;border-radius:8px;font-size:12px;outline:none;background:#fff;color:#1e293b}'
+      +'.box input:focus,.box select:focus{border-color:#2563eb}'
+      +'#cn_s{margin-top:8px;font-size:11.5px;min-height:16px;color:#64748b}'
+      +'.act{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}'
+      +'.act button{padding:6px 12px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;font-size:12px;cursor:pointer}'
+      +'#cn_ok{background:#ef4444;color:#fff;border-color:#ef4444;font-weight:700}'
+      +'#cn_ok:disabled{opacity:.6;cursor:not-allowed}'
+      +'</style>'
+      +'<div class="box">'
+      +'<h4>⭐ 收藏到纯净导航</h4>'
+      +'<label>网站名称</label><input id="cn_n" value="'+esc(t)+'">'
+      +'<label>网址</label><input id="cn_u" value="'+esc(u)+'">'
+      +'<label>保存到子文件夹</label><select id="cn_f"><option value="默认收藏">默认收藏</option></select>'
+      +'<div id="cn_s"></div>'
+      +'<div class="act"><button id="cn_c">取消</button><button id="cn_ok">保存收藏</button></div>'
+      +'</div>';
+    var $=function(id){return sh.getElementById(id)};
+    $('cn_c').onclick=function(){root.remove();window.__cnBox=null;};
+    fetch(W+'?t='+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(d){
+      if(!d)return;
+      var fav=(d.categories||[]).find(function(c){return c.name==='我的收藏'});
+      var fs=(fav&&fav.folders)||[];
+      if(fs.length){
+        $('cn_f').innerHTML=fs.map(function(f){return '<option value="'+esc(f.name)+'">'+esc((f.icon||'📁')+' '+f.name)+'</option>'}).join('');
+      }
+    }).catch(function(){});
+    $('cn_ok').onclick=async function(){
+      var name=$('cn_n').value.trim(),url=$('cn_u').value.trim(),folder=$('cn_f').value;
+      if(!name||!url){$('cn_s').style.color='#dc2626';$('cn_s').textContent='请填写名称和网址';return;}
+      $('cn_ok').disabled=true;$('cn_s').style.color='#64748b';$('cn_s').textContent='正在同步到云端…';
+      try{
+        var gr=await fetch(W+'?t='+Date.now());
+        var data=gr.ok?await gr.json():{famous:[],categories:[]};
+        if(!Array.isArray(data.famous))data.famous=[];
+        if(!Array.isArray(data.categories))data.categories=[];
+        var fav=data.categories.find(function(c){return c.name==='我的收藏'});
+        if(!fav){fav={name:'我的收藏',icon:'⭐',folders:[],links:[]};data.categories.push(fav);}
+        if(!Array.isArray(fav.folders))fav.folders=[];
+        if(!fav.folders.length)fav.folders.push({name:'默认收藏',icon:'📁',links:[]});
+        if(Array.isArray(fav.links)&&fav.links.length){fav.links.forEach(function(x){if(x&&x.url)fav.folders[0].links.push(x)});fav.links=[];}
+        fav.folders.forEach(function(f){if(!Array.isArray(f.links))f.links=[];});
+        var all=fav.folders.flatMap(function(f){return f.links});
+        if(all.some(function(x){return x.url===url})){
+          $('cn_s').style.color='#16a34a';$('cn_s').textContent='该网址已在「我的收藏」中';$('cn_ok').disabled=false;return;
+        }
+        var tf=fav.folders.find(function(f){return f.name===folder});
+        if(!tf){tf={name:folder,icon:'📁',links:[]};fav.folders.push(tf);}
+        tf.links.push({name:name,url:url});
+        var pr=await fetch(W,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:K,path:'links.json',data:data})});
+        if(!pr.ok)throw new Error(await pr.text());
+        $('cn_s').style.color='#16a34a';$('cn_s').textContent='✓ 已收藏并同步到「'+folder+'」';
+        setTimeout(function(){root.remove();window.__cnBox=null;},900);
+      }catch(e){
+        $('cn_s').style.color='#dc2626';$('cn_s').textContent='失败：'+e.message;$('cn_ok').disabled=false;
+      }
+    };
+  })();`;
+  return "javascript:eval(decodeURIComponent('" + encodeURIComponent(raw).replace(/'/g, "%27") + "'))";
 }
 
 function renderEngineSelect() {
@@ -989,7 +1011,7 @@ function render() {
         <div class="category-header">
           <span>${cat.icon} ${escapeHtml(cat.name)} <span class="count">${totalCount}</span></span>
           <div class="fav-actions">
-            <a class="bm-btn" href="${buildBookmarkletHref()}" onclick="alert('请把此按钮拖拽到浏览器书签栏，不要直接点击。'); return false;" title="拖拽到浏览器书签栏">📌 拖我到书签栏</a>
+            <a class="bm-btn" href="${buildBookmarkletHref()}" onclick="alert('请把此图标拖拽到浏览器书签栏，不要直接点击。'); return false;" title="拖我到书签栏">📌</a>
             <button class="fav-add-btn" id="favAddBtn" title="添加网址到我的收藏">＋ 添加收藏</button>
           </div>
         </div>
@@ -1359,10 +1381,6 @@ $("#importInput").onchange = (e) => {
   reader.readAsText(file);
 };
 
-/* ================= GitHub 同步 ================= */
-const SYNC_WORKER_URL = "https://gerenzhuye.xiaohuaxan.workers.dev/";
-const SYNC_KEY = "xiaohuaxan";
-
 async function pushToGithub() {
   if (!editing) return;
   ensureMyFav();
@@ -1423,7 +1441,6 @@ $("#pushGithubBtn").onclick = pushToGithub;
 $("#pullGithubBtn").onclick = pullFromGithub;
 
 renderEngineSelect();
-consumeBookmarklet();
 render();
 </script>
 </body>
