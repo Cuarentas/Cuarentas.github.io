@@ -895,6 +895,23 @@
           "url": "https://www.cloudflare.com/"
         }
       ]
+    },
+    {
+      "name": "我的收藏",
+      "icon": "⭐",
+      "folders": [
+        {
+          "name": "默认收藏",
+          "icon": "📁",
+          "links": [
+            {
+              "name": "纯净导航 · 无广告主页",
+              "url": "https://cuarentas.github.io/"
+            }
+          ]
+        }
+      ],
+      "links": []
     }
   ]
 }
