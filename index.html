@@ -216,25 +216,75 @@
     }
     .fav-add-btn:hover { background: #dc2626; transform: translateY(-1px); }
 
-    .link-list { display: flex; flex-wrap: wrap; gap: 8px; min-height: 34px; align-items: center; }
-    .empty-hint { font-size: 12px; color: var(--muted); }
+    /* 我的收藏子文件夹 */
+    .fav-folders {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 600px) {
+      .fav-folders { grid-template-columns: 1fr; }
+    }
+    .fav-folder {
+      background: #fffafa;
+      border: 1px dashed #fecaca;
+      border-radius: 12px;
+      padding: 9px 10px;
+      min-width: 0;
+    }
+    .fav-folder-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #7f1d1d;
+    }
+    .fav-folder-header .folder-count {
+      font-size: 11px;
+      font-weight: 400;
+      color: #b91c1c;
+    }
+    .folder-tools {
+      margin-left: auto;
+      display: none;
+      gap: 4px;
+    }
+    body.editing .folder-tools { display: inline-flex; }
+    .folder-tool-btn {
+      border: 1px solid #fecaca;
+      background: #fff;
+      color: #b91c1c;
+      border-radius: 6px;
+      font-size: 10px;
+      padding: 1px 6px;
+      cursor: pointer;
+    }
+    .folder-tool-btn:hover { background: #fee2e2; }
+
+    .link-list { display: flex; flex-wrap: wrap; gap: 8px; min-height: 30px; align-items: center; }
+    .fav-folder .link-list { gap: 6px; }
+    .empty-hint { font-size: 11.5px; color: #b91c1c; opacity: .75; }
+
     .link-chip {
       position: relative; display: inline-flex; align-items: center; gap: 6px;
       padding: 6px 10px; background: #f8fafc; border: 1px solid var(--line);
       border-radius: 10px; text-decoration: none; color: var(--text);
       font-size: 13px; transition: border-color .15s, background .15s;
     }
+    .fav-folder .link-chip {
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
     .link-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
     .link-chip .favicon { width: 18px; height: 18px; border-radius: 5px; font-size: 10px; }
+    .fav-folder .link-chip .favicon { width: 15px; height: 15px; border-radius: 4px; font-size: 9px; }
     .link-chip.temp { background: #fffbeb; border: 1px dashed #f59e0b; }
     .link-chip .temp-badge {
       font-size: 10px; color: #b45309; background: #fef3c7;
       border: 1px solid #fde68a; padding: 0 4px; border-radius: 4px; margin-left: 2px;
-    }
-    .fav-notice {
-      width: 100%; font-size: 12px; color: #b45309;
-      background: #fffbeb; border: 1px dashed #f59e0b;
-      border-radius: 8px; padding: 6px 10px; margin-bottom: 4px;
     }
 
     .del-btn {
@@ -245,6 +295,15 @@
     }
     body.editing .del-btn { display: inline-flex; }
     .del-btn:hover { background: #fee2e2; }
+
+    .move-btn {
+      display: none; position: absolute; top: -6px; right: 16px;
+      width: 18px; height: 18px; border-radius: 50%; border: 1px solid #bfdbfe;
+      background: #fff; color: #2563eb; font-size: 10px; line-height: 1;
+      cursor: pointer; align-items: center; justify-content: center; z-index: 2;
+    }
+    body.editing .move-btn { display: inline-flex; }
+    .move-btn:hover { background: #dbeafe; }
 
     .toast {
       position: fixed; left: 50%; top: 16px; transform: translateX(-50%);
@@ -260,7 +319,7 @@
     }
     .modal-mask.open { display: flex; }
     .modal {
-      width: 100%; max-width: 400px; background: #fff;
+      width: 100%; max-width: 420px; background: #fff;
       border-radius: 16px; padding: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.25);
     }
     .modal h3 { margin: 0 0 14px; font-size: 16px; }
@@ -360,7 +419,7 @@
       <input id="mName" placeholder="例如：我的博客" />
       <label>网址</label>
       <input id="mUrl" placeholder="https://example.com" />
-      <label>放到哪个分类</label>
+      <label>放到哪个分类 / 子文件夹</label>
       <select id="mCat"></select>
       <div class="modal-note" id="addModalNote" style="display:none;"></div>
       <div class="modal-actions">
@@ -393,6 +452,15 @@ const engines = [
   { id: "github",   name: "GitHub", host: "github.com",       color: "#24292f", url: "https://github.com/search?q=" }
 ];
 let currentEngine = localStorage.getItem("clean_nav_360_engine") || "baidu";
+
+const defaultFavFolders = () => [
+  { name: "默认收藏", icon: "📁", links: [] },
+  { name: "工作开发", icon: "💼", links: [] },
+  { name: "学习资料", icon: "📚", links: [] },
+  { name: "工具效率", icon: "🧰", links: [] },
+  { name: "影音娱乐", icon: "🎬", links: [] },
+  { name: "生活购物", icon: "🛒", links: [] }
+];
 
 const defaultData = {
   famous: [
@@ -630,7 +698,7 @@ const defaultData = {
       { name: "Namecheap", url: "https://www.namecheap.com/" },
       { name: "GoDaddy", url: "https://www.godaddy.com/" }
     ]},
-    { name: "我的收藏", icon: "⭐", links: [] }
+    { name: "我的收藏", icon: "⭐", folders: defaultFavFolders(), links: [] }
   ]
 };
 
@@ -648,10 +716,32 @@ function setPass(v) { localStorage.setItem(passKey, v); }
 
 function ensureMyFav() {
   if (!Array.isArray(data.categories)) data.categories = [];
-  if (!data.categories.some(c => c.name === "我的收藏")) {
-    data.categories.push({ name: "我的收藏", icon: "⭐", links: [] });
+  let fav = data.categories.find(c => c.name === "我的收藏");
+  if (!fav) {
+    fav = { name: "我的收藏", icon: "⭐", folders: defaultFavFolders(), links: [] };
+    data.categories.push(fav);
     saveData();
   }
+  if (!Array.isArray(fav.folders)) fav.folders = [];
+  if (!fav.folders.length) {
+    fav.folders = defaultFavFolders();
+  }
+  // 迁移旧版平铺 links 到默认收藏文件夹
+  if (Array.isArray(fav.links) && fav.links.length) {
+    let def = fav.folders[0];
+    if (!Array.isArray(def.links)) def.links = [];
+    fav.links.forEach(item => {
+      if (item && item.url && !def.links.some(l => l.url === item.url)) {
+        def.links.push(item);
+      }
+    });
+    fav.links = [];
+  }
+  fav.folders.forEach(f => {
+    if (!f.icon) f.icon = "📁";
+    if (!Array.isArray(f.links)) f.links = [];
+  });
+  return fav;
 }
 
 function escapeHtml(s = "") {
@@ -714,13 +804,9 @@ function consumeBookmarklet() {
     const url = params.get("add");
     const title = params.get("title") || hostOf(url) || "新收藏";
     if (url && /^https?:\/\//i.test(url)) {
-      pendingFavs.push({ name: title.slice(0, 60), url });
       history.replaceState(null, "", location.pathname + location.search);
-      showToast("已抓取网页并加入「我的收藏」（临时）。进入管理模式验证密码后永久保存。");
-      setTimeout(() => {
-        const favEl = document.querySelector(".fav-block");
-        if (favEl) favEl.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 150);
+      openAddModal({ prefillName: title.slice(0, 60), prefillUrl: url });
+      showToast("已抓取网页，请选择子文件夹后保存（未进管理模式时为临时收藏）。");
     }
   } catch {}
 }
@@ -758,16 +844,29 @@ document.addEventListener("click", () => {
   $("#engineMenu").classList.remove("open");
 });
 
+function countCatLinks(cat) {
+  if (cat.name === "我的收藏" && Array.isArray(cat.folders)) {
+    return cat.folders.reduce((s, f) => s + (f.links?.length || 0), 0);
+  }
+  return cat.links?.length || 0;
+}
+
 function render() {
-  ensureMyFav();
+  const favCat = ensureMyFav();
   const app = $("#app");
 
   sortByLength(data.famous);
-  data.categories.forEach(cat => sortByLength(cat.links));
+  data.categories.forEach(cat => {
+    if (cat.name === "我的收藏") {
+      (cat.folders || []).forEach(f => sortByLength(f.links));
+    } else {
+      sortByLength(cat.links);
+    }
+  });
   sortByLength(pendingFavs);
 
   const totalCategoryCount =
-    data.categories.reduce((sum, cat) => sum + cat.links.length, 0) + pendingFavs.length;
+    data.categories.reduce((sum, cat) => sum + countCatLinks(cat), 0) + pendingFavs.length;
 
   let html = "";
 
@@ -784,26 +883,75 @@ function render() {
 
   html += `<div class="section-title">🗂 分类导航 <span class="tag">共 ${totalCategoryCount} 个</span></div>`;
   html += `<div class="categories-grid">`;
+
   data.categories.forEach((cat, ci) => {
     const isMyFav = cat.name === "我的收藏";
-    const totalCount = cat.links.length + (isMyFav ? pendingFavs.length : 0);
 
-    html += `<div class="category-block ${isMyFav ? "fav-block" : ""}">
-      <div class="category-header">
-        <span>${cat.icon} ${escapeHtml(cat.name)} <span class="count">${totalCount}</span></span>
-        ${isMyFav ? `<div class="fav-actions">
-          <a class="bm-btn" href="${buildBookmarkletHref()}" onclick="alert('请把此按钮拖拽到浏览器书签栏，不要直接点击。'); return false;" title="拖拽到浏览器书签栏">📌 拖我到书签栏</a>
-          <button class="fav-add-btn" id="favAddBtn" title="添加网址到我的收藏">＋ 添加收藏</button>
-        </div>` : ""}
-      </div>
-      <div class="link-list">`;
+    if (isMyFav) {
+      const folders = cat.folders || [];
+      const pendCount = pendingFavs.length;
+      const totalCount = folders.reduce((s, f) => s + (f.links?.length || 0), 0) + pendCount;
 
-    if (isMyFav && pendingFavs.length) {
-      html += `<div class="fav-notice">有 ${pendingFavs.length} 条临时收藏，进入管理模式验证密码后会自动永久保存；未验证前刷新页面会丢弃。</div>`;
+      html += `<div class="category-block fav-block">
+        <div class="category-header">
+          <span>${cat.icon} ${escapeHtml(cat.name)} <span class="count">${totalCount}</span></span>
+          <div class="fav-actions">
+            <a class="bm-btn" href="${buildBookmarkletHref()}" onclick="alert('请把此按钮拖拽到浏览器书签栏，不要直接点击。'); return false;" title="拖拽到浏览器书签栏">📌 拖我到书签栏</a>
+            <button class="fav-add-btn" id="favAddBtn" title="添加网址到我的收藏">＋ 添加收藏</button>
+          </div>
+        </div>
+        <div class="fav-folders">`;
+
+      folders.forEach((folder, fi) => {
+        const tempInFolder = pendingFavs.filter(p => (p.folder || folders[0].name) === folder.name);
+        const folderCount = (folder.links?.length || 0) + tempInFolder.length;
+
+        html += `<div class="fav-folder">
+          <div class="fav-folder-header">
+            <span>${escapeHtml(folder.icon || "📁")} ${escapeHtml(folder.name)}</span>
+            <span class="folder-count">${folderCount}</span>
+            <span class="folder-tools">
+              <button class="folder-tool-btn" data-folder-add="${fi}" title="添加到该文件夹">＋</button>
+              <button class="folder-tool-btn" data-folder-rename="${fi}" title="重命名文件夹">✎</button>
+              <button class="folder-tool-btn" data-folder-del="${fi}" title="删除文件夹">✕</button>
+            </span>
+          </div>
+          <div class="link-list">`;
+
+        if (!folderCount) {
+          html += `<div class="empty-hint">空文件夹</div>`;
+        } else {
+          (folder.links || []).forEach((link, li) => {
+            html += `<a class="link-chip" href="${escapeHtml(link.url)}" target="_blank" rel="noopener">
+              ${faviconHtml(link.url, link.name)}
+              <span>${escapeHtml(link.name)}</span>
+              <button class="move-btn" data-fav-move="${fi}:${li}" title="移动到其他文件夹">↪</button>
+              <button class="del-btn" data-type="fav-link" data-folder="${fi}" data-link="${li}" title="删除">✕</button>
+            </a>`;
+          });
+
+          tempInFolder.forEach((link) => {
+            html += `<a class="link-chip temp" href="${escapeHtml(link.url)}" target="_blank" rel="noopener" title="临时收藏，进入管理模式后自动永久保存">
+              ${faviconHtml(link.url, link.name)}
+              <span>${escapeHtml(link.name)}</span>
+              <span class="temp-badge">临时</span>
+            </a>`;
+          });
+        }
+
+        html += `</div></div>`;
+      });
+
+      html += `</div></div>`;
+      return;
     }
 
-    if (!totalCount) {
-      html += `<div class="empty-hint">${editing ? "暂无收藏，点击右上角红色“＋ 添加收藏”" : "暂无收藏网址，点击右上角红色“＋ 添加收藏”或使用书签/插件收录"}</div>`;
+    // 普通分类
+    html += `<div class="category-block">
+      <div class="category-header">${cat.icon} ${escapeHtml(cat.name)} <span class="count">${cat.links.length}</span></div>
+      <div class="link-list">`;
+    if (!cat.links.length) {
+      html += `<div class="empty-hint">暂无网址</div>`;
     } else {
       cat.links.forEach((link, li) => {
         html += `<a class="link-chip" href="${escapeHtml(link.url)}" target="_blank" rel="noopener">
@@ -812,37 +960,100 @@ function render() {
           <button class="del-btn" data-type="cat" data-cat="${ci}" data-link="${li}" title="删除">✕</button>
         </a>`;
       });
-
-      if (isMyFav) {
-        pendingFavs.forEach((link) => {
-          html += `<a class="link-chip temp" href="${escapeHtml(link.url)}" target="_blank" rel="noopener" title="临时收藏，进入管理模式后自动永久保存">
-            ${faviconHtml(link.url, link.name)}
-            <span>${escapeHtml(link.name)}</span>
-            <span class="temp-badge">临时</span>
-          </a>`;
-        });
-      }
     }
     html += `</div></div>`;
   });
-  html += `</div>`;
 
+  html += `</div>`;
   app.innerHTML = html;
 
   const favAddBtn = $("#favAddBtn");
-  if (favAddBtn) favAddBtn.onclick = openAddModal;
+  if (favAddBtn) favAddBtn.onclick = () => openAddModal();
 
+  // 普通分类、新闻名站删除
   app.querySelectorAll(".del-btn").forEach(btn => {
     btn.onclick = (e) => {
       e.preventDefault(); e.stopPropagation();
       if (!editing) return;
-      if (btn.dataset.type === "famous") {
+      const type = btn.dataset.type;
+      if (type === "famous") {
         data.famous.splice(Number(btn.dataset.index), 1);
-      } else {
+      } else if (type === "cat") {
         const ci = Number(btn.dataset.cat);
         const li = Number(btn.dataset.link);
         data.categories[ci].links.splice(li, 1);
+      } else if (type === "fav-link") {
+        const fi = Number(btn.dataset.folder);
+        const li = Number(btn.dataset.link);
+        favCat.folders[fi].links.splice(li, 1);
       }
+      saveData();
+      render();
+    };
+  });
+
+  // 我的收藏内移动链接
+  app.querySelectorAll(".move-btn").forEach(btn => {
+    btn.onclick = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (!editing) return;
+      const [fiStr, liStr] = btn.dataset.favMove.split(":");
+      const fi = Number(fiStr);
+      const li = Number(liStr);
+      const link = favCat.folders[fi].links[li];
+      if (!link) return;
+      const names = favCat.folders.map((f, idx) => `${idx + 1}. ${f.name}`).join("\n");
+      const ans = prompt(`选择目标文件夹序号：\n${names}`, String(fi + 1));
+      if (!ans) return;
+      const target = Number(ans) - 1;
+      if (isNaN(target) || target < 0 || target >= favCat.folders.length || target === fi) return;
+      if (favCat.folders[target].links.some(l => l.url === link.url)) {
+        return alert("目标文件夹已存在该网址");
+      }
+      favCat.folders[fi].links.splice(li, 1);
+      favCat.folders[target].links.push(link);
+      saveData();
+      render();
+    };
+  });
+
+  // 文件夹操作：添加、重命名、删除
+  app.querySelectorAll("[data-folder-add]").forEach(btn => {
+    btn.onclick = () => {
+      if (!editing) return;
+      const fi = Number(btn.dataset.folderAdd);
+      openAddModal({ defaultFolder: favCat.folders[fi].name });
+    };
+  });
+
+  app.querySelectorAll("[data-folder-rename]").forEach(btn => {
+    btn.onclick = () => {
+      if (!editing) return;
+      const fi = Number(btn.dataset.folderRename);
+      const folder = favCat.folders[fi];
+      const next = prompt("输入新的文件夹名称：", folder.name);
+      if (!next || !next.trim()) return;
+      const newName = next.trim();
+      if (favCat.folders.some((f, idx) => idx !== fi && f.name === newName)) {
+        return alert("已存在同名文件夹");
+      }
+      const oldName = folder.name;
+      folder.name = newName;
+      pendingFavs.forEach(p => { if (p.folder === oldName) p.folder = newName; });
+      saveData();
+      render();
+    };
+  });
+
+  app.querySelectorAll("[data-folder-del]").forEach(btn => {
+    btn.onclick = () => {
+      if (!editing) return;
+      const fi = Number(btn.dataset.folderDel);
+      const folder = favCat.folders[fi];
+      if (favCat.folders.length <= 1) return alert("至少保留一个文件夹");
+      if (!confirm(`删除文件夹「${folder.name}」以及里面的 ${folder.links.length} 个网址？`)) return;
+      favCat.folders.splice(fi, 1);
+      pendingFavs = pendingFavs.filter(p => p.folder !== folder.name);
       saveData();
       render();
     };
@@ -863,14 +1074,19 @@ function closePassModal() { passModal.classList.remove("open"); }
 
 function commitPendingFavs() {
   if (!pendingFavs.length) return 0;
-  ensureMyFav();
-  const favCat = data.categories.find(c => c.name === "我的收藏");
+  const favCat = ensureMyFav();
   let merged = 0;
 
   pendingFavs.forEach(item => {
-    const dup = favCat.links.some(l => l.url === item.url || l.name === item.name);
+    const folderName = item.folder || favCat.folders[0].name;
+    let folder = favCat.folders.find(f => f.name === folderName);
+    if (!folder) {
+      folder = { name: folderName, icon: "📁", links: [] };
+      favCat.folders.push(folder);
+    }
+    const dup = favCat.folders.some(f => f.links.some(l => l.url === item.url));
     if (!dup) {
-      favCat.links.push({ name: item.name, url: item.url });
+      folder.links.push({ name: item.name, url: item.url });
       merged++;
     }
   });
@@ -892,11 +1108,12 @@ function enterEditing() {
   if (before > 0) {
     const merged = commitPendingFavs();
     if (merged > 0) {
-      alert(`已自动将 ${merged} 条临时收藏永久保存到「我的收藏」。\n如需同步到 GitHub，请点击“☁ 同步到 GitHub”。`);
+      alert(`已自动将 ${merged} 条临时收藏永久保存到对应子文件夹。\n如需同步到 GitHub，请点击“☁ 同步到 GitHub”。`);
     } else {
       alert("临时收藏与已有收藏重复，已自动忽略。");
     }
   }
+  render();
 }
 
 function exitEditing() {
@@ -946,27 +1163,39 @@ const mCat = $("#mCat");
 const addModalTitle = $("#addModalTitle");
 const addModalNote = $("#addModalNote");
 
-function openAddModal() {
-  ensureMyFav();
-  const favIdx = data.categories.findIndex(c => c.name === "我的收藏");
+function openAddModal(opts = {}) {
+  const favCat = ensureMyFav();
+  const folders = favCat.folders;
+  const defaultFolder = opts.defaultFolder || folders[0].name;
 
   if (!editing) {
     addModalTitle.textContent = "快速收藏（临时）";
-    mCat.innerHTML = `<option value="fav">⭐ 我的收藏</option>`;
-    mCat.disabled = true;
+    mCat.disabled = false;
+    mCat.innerHTML = folders.map(f =>
+      `<option value="folder:${escapeHtml(f.name)}">⭐ 我的收藏 / ${escapeHtml(f.icon)} ${escapeHtml(f.name)}</option>`
+    ).join("");
+    mCat.value = "folder:" + defaultFolder;
     addModalNote.style.display = "block";
-    addModalNote.textContent = "当前未进入管理模式：保存后仅临时显示在「我的收藏」中，不会写入本地存储；未验证前刷新页面会自动丢弃。进入管理模式验证密码后会自动永久保存。";
+    addModalNote.textContent = "当前未进入管理模式：保存后仅临时显示在「我的收藏」所选子文件夹中；未验证前刷新页面会自动丢弃。进入管理模式验证密码后会自动永久保存。";
   } else {
     addModalTitle.textContent = "添加网址";
     mCat.disabled = false;
-    mCat.innerHTML = `<option value="famous">新闻名站</option>` +
-      data.categories.map((c, i) => `<option value="${i}">${escapeHtml(c.icon + " " + c.name)}</option>`).join("");
-    if (favIdx >= 0) mCat.value = String(favIdx);
+    let options = `<option value="famous">新闻名站</option>`;
+    data.categories.forEach((c, i) => {
+      if (c.name === "我的收藏") return;
+      options += `<option value="cat:${i}">${escapeHtml(c.icon + " " + c.name)}</option>`;
+    });
+    folders.forEach(f => {
+      options += `<option value="folder:${escapeHtml(f.name)}">⭐ 我的收藏 / ${escapeHtml(f.icon)} ${escapeHtml(f.name)}</option>`;
+    });
+    mCat.innerHTML = options;
+    mCat.value = "folder:" + defaultFolder;
     addModalNote.style.display = "none";
     addModalNote.textContent = "";
   }
 
-  $("#mName").value = ""; $("#mUrl").value = "";
+  $("#mName").value = opts.prefillName || "";
+  $("#mUrl").value = opts.prefillUrl || "";
   modal.classList.add("open");
   $("#mName").focus();
 }
@@ -980,17 +1209,34 @@ $("#mSave").onclick = () => {
   if (!name || !url) return alert("请填写名称和网址");
   if (!/^https?:\/\//i.test(url)) url = "https://" + url;
 
+  const val = mCat.value || "folder:默认收藏";
+  const favCat = ensureMyFav();
+
   if (!editing) {
-    pendingFavs.push({ name, url });
+    let folderName = "默认收藏";
+    if (val.startsWith("folder:")) folderName = val.slice(7);
+    pendingFavs.push({ name, url, folder: folderName });
     modal.classList.remove("open");
     render();
-    alert("已临时加入「我的收藏」。\n进入管理模式验证密码后才会永久保存；未验证前刷新页面会恢复原状。");
+    alert(`已临时加入「我的收藏 / ${folderName}」。\n进入管理模式验证密码后才会永久保存；未验证前刷新页面会恢复原状。`);
     return;
   }
 
-  const val = mCat.value;
-  if (val === "famous") data.famous.push({ name, url });
-  else data.categories[Number(val)].links.push({ name, url });
+  if (val === "famous") {
+    data.famous.push({ name, url });
+  } else if (val.startsWith("cat:")) {
+    const ci = Number(val.slice(4));
+    data.categories[ci].links.push({ name, url });
+  } else if (val.startsWith("folder:")) {
+    const folderName = val.slice(7);
+    let folder = favCat.folders.find(f => f.name === folderName);
+    if (!folder) {
+      folder = { name: folderName, icon: "📁", links: [] };
+      favCat.folders.push(folder);
+    }
+    folder.links.push({ name, url });
+  }
+
   saveData();
   modal.classList.remove("open");
   render();
@@ -1038,7 +1284,7 @@ async function pushToGithub() {
   if (!SYNC_WORKER_URL.startsWith("http")) {
     return alert("请先在代码里填入正确的 Worker 地址");
   }
-  const ok = confirm("将当前页面数据（包含「我的收藏」）覆盖写入仓库的 links.json，确定？");
+  const ok = confirm("将当前页面数据（包含「我的收藏」各子文件夹）覆盖写入仓库的 links.json，确定？");
   if (!ok) return;
 
   try {
