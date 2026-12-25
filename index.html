@@ -167,18 +167,39 @@
       background: var(--panel); border: 1px solid var(--line);
       border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
     }
-    .category-block.fav-block {
-      border-color: #fecaca;
-    }
+    .category-block.fav-block { border-color: #fecaca; }
     .category-header {
       display: flex; align-items: center; gap: 8px;
       margin-bottom: 10px; font-size: 14px; font-weight: 700;
     }
     .category-header .count { font-size: 11px; font-weight: 400; color: var(--muted); }
 
-    /* 红色添加收藏按钮，放在我的收藏标题右侧 */
-    .fav-add-btn {
+    .fav-actions {
       margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .bm-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 11px;
+      border-radius: 8px;
+      background: #f97316;
+      color: #fff !important;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: grab;
+      box-shadow: 0 2px 8px rgba(249,115,22,.3);
+      user-select: none;
+      border: none;
+      transition: background .15s, transform .15s;
+    }
+    .bm-btn:hover { background: #ea580c; transform: translateY(-1px); }
+
+    .fav-add-btn {
       border: none;
       background: #ef4444;
       color: #fff;
@@ -205,61 +226,16 @@
     }
     .link-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
     .link-chip .favicon { width: 18px; height: 18px; border-radius: 5px; font-size: 10px; }
-    .link-chip.temp {
-      background: #fffbeb;
-      border: 1px dashed #f59e0b;
-    }
+    .link-chip.temp { background: #fffbeb; border: 1px dashed #f59e0b; }
     .link-chip .temp-badge {
-      font-size: 10px;
-      color: #b45309;
-      background: #fef3c7;
-      border: 1px solid #fde68a;
-      padding: 0 4px;
-      border-radius: 4px;
-      margin-left: 2px;
+      font-size: 10px; color: #b45309; background: #fef3c7;
+      border: 1px solid #fde68a; padding: 0 4px; border-radius: 4px; margin-left: 2px;
     }
     .fav-notice {
-      width: 100%;
-      font-size: 12px;
-      color: #b45309;
-      background: #fffbeb;
-      border: 1px dashed #f59e0b;
-      border-radius: 8px;
-      padding: 6px 10px;
-      margin-bottom: 4px;
+      width: 100%; font-size: 12px; color: #b45309;
+      background: #fffbeb; border: 1px dashed #f59e0b;
+      border-radius: 8px; padding: 6px 10px; margin-bottom: 4px;
     }
-
-    /* 书签小工具区域 */
-    .bm-box {
-      width: 100%;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      margin-bottom: 4px;
-      background: #fef2f2;
-      border: 1px dashed #fca5a5;
-      border-radius: 10px;
-      font-size: 12px;
-      color: #991b1b;
-    }
-    .bm-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 10px;
-      border-radius: 8px;
-      background: #dc2626;
-      color: #fff !important;
-      text-decoration: none;
-      font-weight: 600;
-      cursor: grab;
-      box-shadow: 0 2px 6px rgba(220,38,38,.3);
-      user-select: none;
-    }
-    .bm-btn:hover { background: #b91c1c; }
-    .bm-hint { color: #b45309; font-size: 11.5px; line-height: 1.4; }
 
     .del-btn {
       display: none; position: absolute; top: -6px; right: -6px;
@@ -270,22 +246,11 @@
     body.editing .del-btn { display: inline-flex; }
     .del-btn:hover { background: #fee2e2; }
 
-    /* 顶部提示条 */
     .toast {
-      position: fixed;
-      left: 50%;
-      top: 16px;
-      transform: translateX(-50%);
-      background: #1e293b;
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      box-shadow: 0 10px 30px rgba(0,0,0,.25);
-      z-index: 100;
-      display: none;
-      max-width: 90vw;
-      text-align: center;
+      position: fixed; left: 50%; top: 16px; transform: translateX(-50%);
+      background: #1e293b; color: #fff; padding: 10px 16px; border-radius: 10px;
+      font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      z-index: 100; display: none; max-width: 90vw; text-align: center;
     }
     .toast.show { display: block; }
 
@@ -306,14 +271,9 @@
     }
     .modal input:focus, .modal select:focus { border-color: var(--accent); }
     .modal-note {
-      margin-top: 10px;
-      font-size: 12px;
-      color: #b45309;
-      background: #fffbeb;
-      border: 1px dashed #f59e0b;
-      border-radius: 8px;
-      padding: 8px 10px;
-      line-height: 1.5;
+      margin-top: 10px; font-size: 12px; color: #b45309;
+      background: #fffbeb; border: 1px dashed #f59e0b;
+      border-radius: 8px; padding: 8px 10px; line-height: 1.5;
     }
     .modal-error { color: #dc2626; font-size: 12px; margin-top: 8px; min-height: 16px; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
@@ -680,8 +640,6 @@ const DEFAULT_PASS = "123456";
 
 let data = store.get(dataKey, null) || JSON.parse(JSON.stringify(defaultData));
 let editing = false;
-
-/* 普通模式下的临时收藏：只存在内存中，刷新/重开页面自动清空 */
 let pendingFavs = [];
 
 function saveData() { store.set(dataKey, data); }
@@ -743,14 +701,12 @@ function showToast(msg) {
   window.__toastTimer = setTimeout(() => t.classList.remove("show"), 4200);
 }
 
-/* 生成拖到书签栏的 Bookmarklet 代码 */
 function buildBookmarkletHref() {
   const base = location.origin + location.pathname;
   const code = `javascript:(function(){var u=encodeURIComponent(location.href),t=encodeURIComponent(document.title),w=window.open('','_blank');if(w){w.location.href='${base}#add='+u+'&amp;title='+t;}else{location.href='${base}#add='+u+'&amp;title='+t;}})()`;
   return code;
 }
 
-/* 处理书签小工具带过来的 #add=... */
 function consumeBookmarklet() {
   if (!location.hash || !location.hash.startsWith("#add=")) return;
   try {
@@ -810,6 +766,9 @@ function render() {
   data.categories.forEach(cat => sortByLength(cat.links));
   sortByLength(pendingFavs);
 
+  const totalCategoryCount =
+    data.categories.reduce((sum, cat) => sum + cat.links.length, 0) + pendingFavs.length;
+
   let html = "";
 
   html += `<div class="section-title">🔥 权威新闻媒体 <span class="tag">${data.famous.length} 个</span></div>`;
@@ -823,7 +782,7 @@ function render() {
   });
   html += `</div>`;
 
-  html += `<div class="section-title">🗂 分类导航 <span class="tag">按字数由少到多</span></div>`;
+  html += `<div class="section-title">🗂 分类导航 <span class="tag">共 ${totalCategoryCount} 个</span></div>`;
   html += `<div class="categories-grid">`;
   data.categories.forEach((cat, ci) => {
     const isMyFav = cat.name === "我的收藏";
@@ -831,26 +790,20 @@ function render() {
 
     html += `<div class="category-block ${isMyFav ? "fav-block" : ""}">
       <div class="category-header">
-        ${cat.icon} ${escapeHtml(cat.name)} <span class="count">${totalCount}</span>
-        ${isMyFav ? `<button class="fav-add-btn" id="favAddBtn" title="添加网址到我的收藏">＋ 添加收藏</button>` : ""}
+        <span>${cat.icon} ${escapeHtml(cat.name)} <span class="count">${totalCount}</span></span>
+        ${isMyFav ? `<div class="fav-actions">
+          <a class="bm-btn" href="${buildBookmarkletHref()}" onclick="alert('请把此按钮拖拽到浏览器书签栏，不要直接点击。'); return false;" title="拖拽到浏览器书签栏">📌 拖我到书签栏</a>
+          <button class="fav-add-btn" id="favAddBtn" title="添加网址到我的收藏">＋ 添加收藏</button>
+        </div>` : ""}
       </div>
       <div class="link-list">`;
-
-    /* 我的收藏卡片顶部放书签小工具 */
-    if (isMyFav) {
-      const bmHref = buildBookmarkletHref();
-      html += `<div class="bm-box">
-        <a class="bm-btn" href="${bmHref}" onclick="alert('请把此按钮拖拽到浏览器书签栏，不要直接点击；以后在任意网页点书签栏里的它即可一键收藏。'); return false;" title="拖拽到浏览器书签栏">📌 拖我到书签栏</a>
-        <span class="bm-hint">打开任意网页 → 点书签栏里的它 → 自动抓取标题和网址加入我的收藏</span>
-      </div>`;
-    }
 
     if (isMyFav && pendingFavs.length) {
       html += `<div class="fav-notice">有 ${pendingFavs.length} 条临时收藏，进入管理模式验证密码后会自动永久保存；未验证前刷新页面会丢弃。</div>`;
     }
 
     if (!totalCount) {
-      html += `<div class="empty-hint">${editing ? "暂无收藏，点击右上角红色“＋ 添加收藏”" : "暂无收藏网址，点击右上角红色“＋ 添加收藏”，或用上方书签一键收录"}</div>`;
+      html += `<div class="empty-hint">${editing ? "暂无收藏，点击右上角红色“＋ 添加收藏”" : "暂无收藏网址，点击右上角红色“＋ 添加收藏”或使用书签/插件收录"}</div>`;
     } else {
       cat.links.forEach((link, li) => {
         html += `<a class="link-chip" href="${escapeHtml(link.url)}" target="_blank" rel="noopener">
