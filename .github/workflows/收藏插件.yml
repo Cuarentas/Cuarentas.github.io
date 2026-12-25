@@ -1,0 +1,35 @@
+name: 收藏插件
+
+on:
+  push:
+    paths:
+      - "extension/**"
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 打包插件
+        run: |
+          cd extension
+          zip -r ../收藏插件.zip .
+
+      - name: 发布到 Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view 收藏插件 >/dev/null 2>&1 || gh release create 收藏插件 \
+            --title "收藏插件" \
+            --notes "浏览器收藏插件安装包，下载解压后加载到 Chrome / Edge 即可使用。"
+          gh release upload 收藏插件 收藏插件.zip --clobber
+          gh release delete-asset 收藏插件 clean-nav-extension.zip -y 2>/dev/null || true
+          gh release delete-asset 收藏插件 收藏.zip -y 2>/dev/null || true
+          gh release delete 收藏 -y 2>/dev/null || true
