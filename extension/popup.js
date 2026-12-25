@@ -1,6 +1,8 @@
 document.addEventListener("DOMContentLoaded", async () => {
   const nameInput = document.getElementById("name");
   const urlInput = document.getElementById("url");
+  const folderInput = document.getElementById("folderName");
+  const folderList = document.getElementById("folderList");
   const workerInput = document.getElementById("workerUrl");
   const keyInput = document.getElementById("syncKey");
   const homeInput = document.getElementById("homeUrl");
@@ -25,7 +27,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     cfgBox.style.display = cfgBox.style.display === "block" ? "none" : "block";
   };
 
-  /* 自动抓取当前标签页标题和网址 */
+  // 获取当前标签页
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (tab) {
@@ -34,18 +36,33 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   } catch {}
 
-  /* 读取已保存配置 */
-  const cfg = await chrome.storage.local.get(["workerUrl", "syncKey", "homeUrl"]);
+  // 读取配置
+  const cfg = await chrome.storage.local.get(["workerUrl", "syncKey", "homeUrl", "lastFolder"]);
   if (cfg.workerUrl) workerInput.value = cfg.workerUrl;
   if (cfg.syncKey) keyInput.value = cfg.syncKey;
   if (cfg.homeUrl) homeInput.value = cfg.homeUrl;
+  if (cfg.lastFolder) folderInput.value = cfg.lastFolder;
 
   if (!cfg.workerUrl || !cfg.syncKey) {
     cfgBox.style.display = "block";
     setStatus("请先展开下方配置 Worker 地址和同步密码", true);
+  } else {
+    // 预拉取文件夹列表
+    try {
+      const wUrl = normalizeBase(cfg.workerUrl);
+      const res = await fetch(wUrl + "?t=" + Date.now());
+      if (res.ok) {
+        const data = await res.json();
+        const favCat = (data.categories || []).find(c => c.name === "我的收藏");
+        const folders = (favCat && Array.isArray(favCat.folders)) ? favCat.folders : [];
+        folderList.innerHTML = folders.map(f => `<option value="${f.name}"></option>`).join("");
+        if (!cfg.lastFolder && folders.length) {
+          folderInput.value = folders[0].name;
+        }
+      }
+    } catch {}
   }
 
-  /* 打开导航主页 */
   openHomeBtn.addEventListener("click", async () => {
     const homeUrl = String(homeInput.value || "").trim();
     if (!homeUrl) {
@@ -56,11 +73,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     await chrome.tabs.create({ url: homeUrl });
   });
 
-  /* 收藏并同步 */
   saveBtn.addEventListener("click", async () => {
     const workerUrl = normalizeBase(workerInput.value);
     const syncKey = String(keyInput.value || "").trim();
     const homeUrl = String(homeInput.value || "").trim();
+    const folderName = String(folderInput.value || "").trim() || "默认收藏";
     const name = String(nameInput.value || "").trim().slice(0, 60);
     let url = String(urlInput.value || "").trim();
 
@@ -68,75 +85,70 @@ document.addEventListener("DOMContentLoaded", async () => {
       cfgBox.style.display = "block";
       return setStatus("请先填写 Worker 地址和同步密码", true);
     }
-    if (!name || !url) {
-      return setStatus("网页标题和网址不能为空", true);
-    }
-    if (!/^https?:\/\//i.test(url)) {
-      url = "https://" + url;
-    }
+    if (!name || !url) return setStatus("网页标题和网址不能为空", true);
+    if (!/^https?:\/\//i.test(url)) url = "https://" + url;
 
-    await chrome.storage.local.set({ workerUrl, syncKey, homeUrl });
-
+    await chrome.storage.local.set({ workerUrl, syncKey, homeUrl, lastFolder: folderName });
     saveBtn.disabled = true;
     setStatus("正在读取云端 links.json…", false);
 
     try {
-      /* 1. GET 当前 links.json */
-      const getRes = await fetch(workerUrl + "?t=" + Date.now(), {
-        method: "GET",
-      });
-
+      const getRes = await fetch(workerUrl + "?t=" + Date.now(), { method: "GET" });
       let data = null;
-      if (getRes.ok) {
-        data = await getRes.json();
-      } else if (getRes.status === 404) {
-        data = { famous: [], categories: [] };
-      } else {
-        const text = await getRes.text();
-        throw new Error("读取失败 " + getRes.status + " " + text);
-      }
+      if (getRes.ok) data = await getRes.json();
+      else if (getRes.status === 404) data = { famous: [], categories: [] };
+      else throw new Error("读取失败 " + getRes.status + " " + (await getRes.text()));
 
-      if (!data || typeof data !== "object") {
-        data = { famous: [], categories: [] };
-      }
+      if (!data || typeof data !== "object") data = { famous: [], categories: [] };
       if (!Array.isArray(data.famous)) data.famous = [];
       if (!Array.isArray(data.categories)) data.categories = [];
 
-      /* 2. 找到或创建「我的收藏」 */
-      let favCat = data.categories.find((c) => c.name === "我的收藏");
+      let favCat = data.categories.find(c => c.name === "我的收藏");
       if (!favCat) {
-        favCat = { name: "我的收藏", icon: "⭐", links: [] };
+        favCat = { name: "我的收藏", icon: "⭐", folders: [], links: [] };
         data.categories.push(favCat);
       }
-      if (!Array.isArray(favCat.links)) favCat.links = [];
+      if (!Array.isArray(favCat.folders)) favCat.folders = [];
+      if (!favCat.folders.length) {
+        favCat.folders.push({ name: "默认收藏", icon: "📁", links: [] });
+      }
+      // 迁移旧平铺链接
+      if (Array.isArray(favCat.links) && favCat.links.length) {
+        if (!Array.isArray(favCat.folders[0].links)) favCat.folders[0].links = [];
+        favCat.links.forEach(item => {
+          if (item && item.url && !favCat.folders[0].links.some(l => l.url === item.url)) {
+            favCat.folders[0].links.push(item);
+          }
+        });
+        favCat.links = [];
+      }
+      favCat.folders.forEach(f => { if (!Array.isArray(f.links)) f.links = []; });
 
-      const exists = favCat.links.some((l) => l.url === url);
-      if (exists) {
+      // 检查重复
+      const allLinks = favCat.folders.flatMap(f => f.links);
+      if (allLinks.some(l => l.url === url)) {
         setStatus("该网址已经在「我的收藏」中，无需重复添加", false);
         saveBtn.disabled = false;
         return;
       }
 
-      favCat.links.push({ name, url });
+      let target = favCat.folders.find(f => f.name === folderName);
+      if (!target) {
+        target = { name: folderName, icon: "📁", links: [] };
+        favCat.folders.push(target);
+      }
+      target.links.push({ name, url });
 
-      /* 3. POST 写回 GitHub */
-      setStatus("正在同步到 GitHub…", false);
+      setStatus(`正在同步到「我的收藏 / ${folderName}」…`, false);
       const postRes = await fetch(workerUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          key: syncKey,
-          path: "links.json",
-          data: data,
-        }),
+        body: JSON.stringify({ key: syncKey, path: "links.json", data }),
       });
 
-      if (!postRes.ok) {
-        const txt = await postRes.text();
-        throw new Error("写入失败 " + postRes.status + " " + txt);
-      }
+      if (!postRes.ok) throw new Error("写入失败 " + postRes.status + " " + (await postRes.text()));
 
-      setStatus("✓ 已收藏并同步到「我的收藏」", false);
+      setStatus(`✓ 已收藏并同步到「${folderName}」`, false);
       setTimeout(() => window.close(), 900);
     } catch (e) {
       setStatus("失败：" + e.message, true);
