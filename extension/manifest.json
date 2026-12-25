@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "纯净导航收藏助手",
-  "version": "1.0.0",
-  "description": "一键将当前网页收藏到纯净导航「我的收藏」并同步到 GitHub",
+  "name": "收藏插件",
+  "version": "1.1.0",
+  "description": "一键将当前网页收藏到纯净导航「我的收藏」对应子文件夹并同步到 GitHub",
   "permissions": ["tabs", "storage"],
   "host_permissions": ["<all_urls>"],
   "action": {
