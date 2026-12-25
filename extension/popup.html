@@ -4,27 +4,16 @@
   <meta charset="utf-8" />
   <style>
     body {
-      width: 330px;
+      width: 340px;
       margin: 0;
       padding: 14px;
       font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
       background: #f8fafc;
       color: #1e293b;
     }
-    h3 {
-      margin: 0 0 10px;
-      font-size: 15px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    label {
-      display: block;
-      font-size: 12px;
-      color: #64748b;
-      margin: 8px 0 4px;
-    }
-    input {
+    h3 { margin: 0 0 10px; font-size: 15px; }
+    label { display: block; font-size: 12px; color: #64748b; margin: 8px 0 4px; }
+    input, select {
       width: 100%;
       box-sizing: border-box;
       padding: 8px 9px;
@@ -35,72 +24,30 @@
       background: #fff;
       color: #1e293b;
     }
-    input:focus {
-      border-color: #2563eb;
-    }
+    input:focus, select:focus { border-color: #2563eb; }
     .btn {
-      width: 100%;
-      margin-top: 12px;
-      padding: 10px;
-      border: none;
-      border-radius: 10px;
-      background: #ef4444;
-      color: #fff;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      transition: background .15s;
+      width: 100%; margin-top: 12px; padding: 10px; border: none;
+      border-radius: 10px; background: #ef4444; color: #fff;
+      font-weight: 700; font-size: 13px; cursor: pointer;
     }
-    .btn:hover {
-      background: #dc2626;
-    }
-    .btn:disabled {
-      opacity: .6;
-      cursor: not-allowed;
-    }
+    .btn:hover { background: #dc2626; }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
     .open-btn {
-      width: 100%;
-      margin-top: 8px;
-      padding: 8px;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      background: #fff;
-      color: #2563eb;
-      font-weight: 600;
-      font-size: 12.5px;
-      cursor: pointer;
+      width: 100%; margin-top: 8px; padding: 8px;
+      border: 1px solid #e2e8f0; border-radius: 10px;
+      background: #fff; color: #2563eb; font-weight: 600;
+      font-size: 12.5px; cursor: pointer;
     }
-    .open-btn:hover {
-      background: #eff6ff;
-      border-color: #2563eb;
-    }
-    #status {
-      margin-top: 10px;
-      font-size: 12px;
-      min-height: 18px;
-      line-height: 1.4;
-      word-break: break-all;
-    }
+    #status { margin-top: 10px; font-size: 12px; min-height: 18px; line-height: 1.4; word-break: break-all; }
     .cfg-toggle {
-      margin-top: 10px;
-      font-size: 11px;
-      color: #64748b;
-      cursor: pointer;
-      text-decoration: underline;
-      display: inline-block;
+      margin-top: 10px; font-size: 11px; color: #64748b;
+      cursor: pointer; text-decoration: underline; display: inline-block;
     }
     #cfgBox {
-      display: none;
-      margin-top: 6px;
-      padding-top: 6px;
+      display: none; margin-top: 6px; padding-top: 6px;
       border-top: 1px dashed #e2e8f0;
     }
-    .tip {
-      margin-top: 8px;
-      font-size: 11px;
-      color: #94a3b8;
-      line-height: 1.4;
-    }
+    .tip { margin-top: 8px; font-size: 11px; color: #94a3b8; line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -112,7 +59,11 @@
   <label>网址</label>
   <input id="url" placeholder="自动获取当前网页地址" />
 
-  <button class="btn" id="saveBtn">⭐ 收藏到我的收藏并同步</button>
+  <label>保存到「我的收藏」子文件夹</label>
+  <input id="folderName" list="folderList" value="默认收藏" placeholder="选择或输入子文件夹名" />
+  <datalist id="folderList"></datalist>
+
+  <button class="btn" id="saveBtn">⭐ 收藏到对应子文件夹并同步</button>
   <div id="status"></div>
 
   <button class="open-btn" id="openHomeBtn">🌐 打开纯净导航主页</button>
@@ -120,7 +71,7 @@
   <a class="cfg-toggle" id="cfgToggle">首次使用 / 修改同步配置</a>
   <div id="cfgBox">
     <label>Worker 地址</label>
-    <input id="workerUrl" placeholder="https://api.你的域名.com/" />
+    <input id="workerUrl" placeholder="https://gerenzhuye.xiaohuaxan.workers.dev/" />
 
     <label>同步密码（AUTH_KEY）</label>
     <input id="syncKey" type="password" placeholder="与 Worker 中 AUTH_KEY 一致" />
@@ -128,7 +79,7 @@
     <label>导航主页地址（可选）</label>
     <input id="homeUrl" placeholder="https://nav.你的域名.com/" />
 
-    <div class="tip">插件会通过你的 Cloudflare Worker 读取 links.json，把当前网页加入「我的收藏」后写回 GitHub。</div>
+    <div class="tip">插件会读取 links.json，将当前网页写入「我的收藏 / 指定子文件夹」后同步回 GitHub。</div>
   </div>
 
   <script src="popup.js"></script>
