@@ -382,8 +382,8 @@
         <label style="border:1px solid #fdba74;background:#fff;padding:5px 10px;border-radius:8px;cursor:pointer;">
           导入 JSON<input id="importInput" type="file" accept="application/json" hidden />
         </label>
-        <button id="pushGithubBtn">☁ 同步到 GitHub</button>
-        <button id="pullGithubBtn">⬇ 从 GitHub 拉取</button>
+        <button id="pushGithubBtn">☁ 同步到云端</button>
+        <button id="pullGithubBtn">⬇ 从云端拉取</button>
         <button id="resetDefaultBtn">恢复默认</button>
         <button id="changePassBtn">修改密码</button>
         <button id="doneEditBtn">完成并退出</button>
@@ -437,6 +437,15 @@
   </div>
 
 <script>
+/* ================= 同步配置占位 =================
+ * 请在部署前把下面两项替换为你的真实值。
+ * 不要把真实 AUTH_KEY 写进 README。
+ */
+const SYNC_CONFIG = {
+  workerUrl: "https://api.你的域名.com/",
+  syncKey: "你的同步密码"
+};
+
 const $ = (s) => document.querySelector(s);
 const store = {
   get(key, fallback) {
@@ -446,8 +455,12 @@ const store = {
   set(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
 };
 
-const SYNC_WORKER_URL = "https://gerenzhuye.xiaohuaxan.workers.dev/";
-const SYNC_KEY = "xiaohuaxan";
+/* 从本地存储读取同步配置，允许用户首次填写后本地保存 */
+function getSyncConfig() {
+  const local = store.get("clean_nav_sync_cfg", null);
+  if (local && local.workerUrl && local.syncKey) return local;
+  return SYNC_CONFIG;
+}
 
 const engines = [
   { id: "baidu",    name: "百度",   host: "www.baidu.com",    color: "#2932e1", url: "https://www.baidu.com/s?wd=" },
@@ -730,14 +743,14 @@ const defaultData = {
   ]
 };
 
-const dataKey = "clean_nav_360_v9";
-const oldDataKey = "clean_nav_360_v8";
+const dataKey = "clean_nav_360_v10";
+const oldDataKey = "clean_nav_360_v9";
 const passKey = "clean_nav_360_pass";
 const DEFAULT_PASS = "123456";
 
 function buildInitialData() {
   const fresh = JSON.parse(JSON.stringify(defaultData));
-  const old = store.get(oldDataKey, null);
+  const old = store.get(oldDataKey, null) || store.get("clean_nav_360_v8", null);
   if (old && Array.isArray(old.categories)) {
     const oldFav = old.categories.find(c => c.name === "我的收藏");
     if (oldFav) {
@@ -851,10 +864,12 @@ function showToast(msg) {
   window.__toastTimer = setTimeout(() => t.classList.remove("show"), 4200);
 }
 
+/* 书签脚本：直接执行，不依赖 eval；在当前页面右上角弹卡片，不跳主页 */
 function buildBookmarkletHref() {
+  const cfg = getSyncConfig();
   const raw = `(function(){
     if(window.__cnBox){window.__cnBox.remove();window.__cnBox=null;return;}
-    var W=${JSON.stringify(SYNC_WORKER_URL)},K=${JSON.stringify(SYNC_KEY)};
+    var W=${JSON.stringify(cfg.workerUrl)},K=${JSON.stringify(cfg.syncKey)};
     var u=location.href,t=(document.title||u).slice(0,60);
     var root=document.createElement('div');
     root.style.cssText='position:fixed;top:20px;right:20px;z-index:2147483647';
@@ -923,7 +938,7 @@ function buildBookmarkletHref() {
       }
     };
   })();`;
-  return "javascript:eval(decodeURIComponent('" + encodeURIComponent(raw).replace(/'/g, "%27") + "'))";
+  return "javascript:(function(){" + raw + "})()";
 }
 
 function renderEngineSelect() {
@@ -1218,7 +1233,7 @@ function enterEditing() {
   if (before > 0) {
     const merged = commitPendingFavs();
     if (merged > 0) {
-      alert(`已自动将 ${merged} 条临时收藏永久保存到对应子文件夹。\n如需同步到 GitHub，请点击“☁ 同步到 GitHub”。`);
+      alert(`已自动将 ${merged} 条临时收藏永久保存到对应子文件夹。\n如需同步到云端，请点击“☁ 同步到云端”。`);
     } else {
       alert("临时收藏与已有收藏重复，已自动忽略。");
     }
@@ -1384,24 +1399,25 @@ $("#importInput").onchange = (e) => {
 async function pushToGithub() {
   if (!editing) return;
   ensureMyFav();
-  if (!SYNC_WORKER_URL.startsWith("http")) {
-    return alert("请先在代码里填入正确的 Worker 地址");
+  const cfg = getSyncConfig();
+  if (!cfg.workerUrl || cfg.workerUrl.includes("你的域名")) {
+    return alert("请先在代码或设置中填入 Worker 地址与同步密码");
   }
-  const ok = confirm("将当前页面数据（包含「我的收藏」各子文件夹）覆盖写入仓库的 links.json，确定？");
+  const ok = confirm("将当前页面数据（包含「我的收藏」各子文件夹）覆盖写入云端，确定？");
   if (!ok) return;
 
   try {
-    const res = await fetch(SYNC_WORKER_URL, {
+    const res = await fetch(cfg.workerUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        key: SYNC_KEY,
+        key: cfg.syncKey,
         path: "links.json",
         data: data,
       }),
     });
     if (res.ok) {
-      alert("已同步到 GitHub 仓库 ✓");
+      alert("已同步到云端 ✓");
     } else {
       const text = await res.text();
       alert("同步失败：" + res.status + " " + text);
@@ -1413,14 +1429,15 @@ async function pushToGithub() {
 
 async function pullFromGithub() {
   if (!editing) return;
-  if (!SYNC_WORKER_URL.startsWith("http")) {
-    return alert("请先在代码里填入正确的 Worker 地址");
+  const cfg = getSyncConfig();
+  if (!cfg.workerUrl || cfg.workerUrl.includes("你的域名")) {
+    return alert("请先在代码或设置中填入 Worker 地址与同步密码");
   }
-  const ok = confirm("从仓库 links.json 拉取数据，将覆盖当前浏览器本地数据，确定？");
+  const ok = confirm("从云端拉取数据，将覆盖当前浏览器本地数据，确定？");
   if (!ok) return;
 
   try {
-    const res = await fetch(SYNC_WORKER_URL + "?t=" + Date.now(), { method: "GET" });
+    const res = await fetch(cfg.workerUrl + "?t=" + Date.now(), { method: "GET" });
     if (!res.ok) throw new Error("拉取失败 " + res.status + " " + (await res.text()));
     const remote = await res.json();
     if (remote.famous && remote.categories) {
@@ -1428,7 +1445,7 @@ async function pullFromGithub() {
       ensureMyFav();
       saveData();
       render();
-      alert("已从 GitHub 拉取最新数据 ✓");
+      alert("已从云端拉取最新数据 ✓");
     } else {
       alert("远端 links.json 格式不正确");
     }
@@ -1440,8 +1457,30 @@ async function pullFromGithub() {
 $("#pushGithubBtn").onclick = pushToGithub;
 $("#pullGithubBtn").onclick = pullFromGithub;
 
+/* 打开页面时如果本地没有正式收藏，但云端可能有插件写入的数据，提示拉取 */
+async function hintCloudPullIfEmpty() {
+  const favCat = ensureMyFav();
+  const localCount = favCat.folders.reduce((s, f) => s + (f.links?.length || 0), 0);
+  if (localCount > 0) return;
+  const cfg = getSyncConfig();
+  if (!cfg.workerUrl || cfg.workerUrl.includes("你的域名")) return;
+  try {
+    const res = await fetch(cfg.workerUrl + "?t=" + Date.now(), { method: "GET" });
+    if (!res.ok) return;
+    const remote = await res.json();
+    const rFav = (remote.categories || []).find(c => c.name === "我的收藏");
+    const remoteCount = rFav && rFav.folders
+      ? rFav.folders.reduce((s, f) => s + (f.links?.length || 0), 0)
+      : 0;
+    if (remoteCount > 0) {
+      showToast("云端「我的收藏」有 " + remoteCount + " 条数据，进入管理模式点“从云端拉取”即可显示。");
+    }
+  } catch {}
+}
+
 renderEngineSelect();
 render();
+hintCloudPullIfEmpty();
 </script>
 </body>
 </html>
