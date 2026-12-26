@@ -12,6 +12,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   const cfgToggle = document.getElementById("cfgToggle");
   const cfgBox = document.getElementById("cfgBox");
 
+  const DEFAULT_FOLDERS = ["默认收藏", "工作开发", "学习资料", "工具效率", "影音娱乐", "生活购物"];
+
   function setStatus(msg, isErr) {
     statusEl.textContent = msg;
     statusEl.style.color = isErr ? "#dc2626" : "#16a34a";
@@ -27,7 +29,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     cfgBox.style.display = cfgBox.style.display === "block" ? "none" : "block";
   };
 
-  // 获取当前标签页
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (tab) {
@@ -36,32 +37,30 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   } catch {}
 
-  // 读取配置
   const cfg = await chrome.storage.local.get(["workerUrl", "syncKey", "homeUrl", "lastFolder"]);
   if (cfg.workerUrl) workerInput.value = cfg.workerUrl;
   if (cfg.syncKey) keyInput.value = cfg.syncKey;
   if (cfg.homeUrl) homeInput.value = cfg.homeUrl;
-  if (cfg.lastFolder) folderInput.value = cfg.lastFolder;
 
   if (!cfg.workerUrl || !cfg.syncKey) {
     cfgBox.style.display = "block";
     setStatus("请先展开下方配置 Worker 地址和同步密码", true);
   } else {
-    // 预拉取文件夹列表
     try {
       const wUrl = normalizeBase(cfg.workerUrl);
       const res = await fetch(wUrl + "?t=" + Date.now());
       if (res.ok) {
         const data = await res.json();
         const favCat = (data.categories || []).find(c => c.name === "我的收藏");
-        const folders = (favCat && Array.isArray(favCat.folders)) ? favCat.folders : [];
-        folderList.innerHTML = folders.map(f => `<option value="${f.name}"></option>`).join("");
-        if (!cfg.lastFolder && folders.length) {
-          folderInput.value = folders[0].name;
-        }
+        let folders = (favCat && Array.isArray(favCat.folders)) ? favCat.folders.map(f => f.name) : [];
+        if (!folders.length) folders = DEFAULT_FOLDERS.slice();
+        folderList.innerHTML = folders.map(n => `<option value="${n}"></option>`).join("");
+        folderInput.value = cfg.lastFolder && folders.includes(cfg.lastFolder) ? cfg.lastFolder : folders[0];
       }
     } catch {}
   }
+
+  if (!folderInput.value) folderInput.value = "默认收藏";
 
   openHomeBtn.addEventListener("click", async () => {
     const homeUrl = String(homeInput.value || "").trim();
@@ -110,21 +109,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
       if (!Array.isArray(favCat.folders)) favCat.folders = [];
       if (!favCat.folders.length) {
-        favCat.folders.push({ name: "默认收藏", icon: "📁", links: [] });
-      }
-      // 迁移旧平铺链接
-      if (Array.isArray(favCat.links) && favCat.links.length) {
-        if (!Array.isArray(favCat.folders[0].links)) favCat.folders[0].links = [];
-        favCat.links.forEach(item => {
-          if (item && item.url && !favCat.folders[0].links.some(l => l.url === item.url)) {
-            favCat.folders[0].links.push(item);
-          }
-        });
-        favCat.links = [];
+        favCat.folders = DEFAULT_FOLDERS.map(n => ({ name: n, icon: "📁", links: [] }));
       }
       favCat.folders.forEach(f => { if (!Array.isArray(f.links)) f.links = []; });
 
-      // 检查重复
       const allLinks = favCat.folders.flatMap(f => f.links);
       if (allLinks.some(l => l.url === url)) {
         setStatus("该网址已经在「我的收藏」中，无需重复添加", false);
