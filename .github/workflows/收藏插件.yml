@@ -22,17 +22,12 @@ jobs:
           zip -r 浏览器收藏插件.zip extension
           ls -lh 浏览器收藏插件.zip
 
-      - name: 发布到 Releases
+      - name: 创建或更新 Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: 收藏插件
+          name: 收藏插件
+          body: "浏览器收藏插件安装包，下载解压后加载到 Chrome / Edge 即可使用。"
+          files: 浏览器收藏插件.zip
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-        run: |
-          gh release view 收藏插件 -R "$REPO" >/dev/null 2>&1 || gh release create 收藏插件 -R "$REPO" \
-            --title "收藏插件" \
-            --notes "浏览器收藏插件安装包，下载解压后加载到 Chrome / Edge 即可使用。"
-
-          gh release upload 收藏插件 浏览器收藏插件.zip -R "$REPO" --clobber
-
-          gh release delete-asset 收藏插件 default.zip -R "$REPO" -y 2>/dev/null || true
-          gh release delete-asset 收藏插件 收藏插件.zip -R "$REPO" -y 2>/dev/null || true
-          gh release delete-asset 收藏插件 clean-nav-extension.zip -R "$REPO" -y 2>/dev/null || true
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
