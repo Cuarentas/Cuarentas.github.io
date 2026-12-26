@@ -22,12 +22,12 @@ jobs:
           zip -r 浏览器收藏插件.zip extension
           ls -lh 浏览器收藏插件.zip
 
-      - name: 创建或更新 Release
+      - name: 发布到 Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: 收藏插件
-          name: 收藏插件
-          body: "浏览器收藏插件安装包，下载解压后加载到 Chrome / Edge 即可使用。"
+          tag_name: extension
+          name: 浏览器收藏插件
+          body: "下载解压后，在 Chrome / Edge 扩展页加载 extension 文件夹即可。"
           files: 浏览器收藏插件.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
