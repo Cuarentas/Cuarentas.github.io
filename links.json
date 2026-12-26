@@ -907,6 +907,10 @@
             {
               "name": "纯净导航 · 无广告主页",
               "url": "https://cuarentas.github.io/"
+            },
+            {
+              "name": "gerenzhuye | Workers 和 Pages | Cuarenta | Cloudflare",
+              "url": "https://dash.cloudflare.com/20fcfa3659edc039719a8ff9ef501a00/workers/services/view/gerenzhuye/production"
             }
           ]
         }
