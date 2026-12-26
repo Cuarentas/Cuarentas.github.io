@@ -1,1184 +1,217 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>纯净导航 · 无广告主页</title>
-  <style>
-    :root {
-      --bg: #f4f6f9;
-      --panel: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --line: #e2e8f0;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
-      --radius: 14px;
-      --shadow: 0 1px 3px rgba(15,23,42,.06);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-    .header {
-      background: var(--panel);
-      border-bottom: 1px solid var(--line);
-      padding: 22px 20px 20px;
-    }
-    .header-inner { max-width: 1240px; margin: 0 auto; position: relative; }
-    .search-wrap { max-width: 720px; margin: 0 auto; }
-    .logo-line {
-      display: flex; align-items: center; justify-content: center;
-      gap: 8px; margin-bottom: 14px; font-size: 19px; font-weight: 800;
-    }
-    .logo-line .dot {
-      width: 9px; height: 9px; border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px rgba(37,99,235,.4);
-    }
-    .search-box {
-      display: flex; align-items: center; background: #fff;
-      border: 1.5px solid var(--line); border-radius: 14px; padding: 5px;
-      box-shadow: var(--shadow); position: relative;
-    }
-    .search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
-    .search-box input, .search-box button {
-      font: inherit; border: none; outline: none; background: transparent; color: var(--text);
-    }
-    .search-box input { flex: 1; min-width: 0; padding: 10px 12px; font-size: 15px; }
-    .search-box button.submit-btn {
-      padding: 9px 20px; border-radius: 10px; background: var(--accent);
-      color: #fff; font-weight: 600; cursor: pointer; font-size: 14px;
-    }
-    .engine-select { position: relative; flex: none; }
-    .engine-btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 0 10px; height: 34px; border-right: 1px solid var(--line);
-      cursor: pointer; font-size: 13px; background: transparent; border-radius: 8px;
-    }
-    .engine-btn .caret { color: var(--muted); font-size: 11px; margin-left: 2px; }
-    .engine-menu {
-      position: absolute; top: calc(100% + 8px); left: 0; min-width: 190px;
-      background: #fff; border: 1px solid var(--line); border-radius: 12px;
-      box-shadow: 0 12px 32px rgba(15,23,42,.14); padding: 6px;
-      display: none; z-index: 40; max-height: 340px; overflow-y: auto;
-    }
-    .engine-menu.open { display: block; }
-    .engine-option {
-      display: flex; align-items: center; gap: 8px; width: 100%;
-      padding: 7px 9px; border: none; background: transparent; border-radius: 8px;
-      cursor: pointer; font-size: 13px; text-align: left;
-    }
-    .engine-option:hover { background: #f1f5f9; }
-    .engine-option.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-    .ico {
-      position: relative; width: 20px; height: 20px; border-radius: 6px;
-      display: inline-flex; align-items: center; justify-content: center;
-      overflow: hidden; font-size: 10px; font-weight: 700; color: #fff;
-      flex: none; background: #64748b;
-    }
-    .ico .fallback { line-height: 1; user-select: none; }
-    .ico img {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: contain; background: #fff; padding: 1px;
-    }
-    .ico.has-img .fallback { display: none; }
-    .mode-toggle {
-      position: absolute; right: 0; top: 0; border: 1px solid var(--line);
-      background: #fff; color: var(--muted); padding: 6px 11px; border-radius: 10px;
-      font-size: 12px; cursor: pointer;
-    }
-    body.editing .mode-toggle { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .edit-banner {
-      display: none; max-width: 1240px; margin: 12px auto 0; padding: 10px 14px;
-      border-radius: 12px; background: #fff7ed; border: 1px solid #fed7aa;
-      color: #9a3412; font-size: 13px; align-items: center;
-      justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    }
-    body.editing .edit-banner { display: flex; }
-    .edit-banner .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .edit-banner button {
-      border: 1px solid #fdba74; background: #fff; color: #9a3412;
-      padding: 5px 10px; border-radius: 8px; font-size: 12px; cursor: pointer;
-    }
-    .container { max-width: 1240px; margin: 0 auto; padding: 20px 20px 64px; }
-    .section-title {
-      display: flex; align-items: center; gap: 8px;
-      font-size: 15px; font-weight: 700; margin: 4px 0 12px;
-    }
-    .section-title .tag {
-      font-size: 11px; color: var(--muted);
-      background: var(--panel); border: 1px solid var(--line);
-      padding: 2px 8px; border-radius: 99px;
-    }
-    .site-grid {
-      display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
-      gap: 10px; margin-bottom: 24px;
-    }
-    @media (max-width: 1100px) { .site-grid { grid-template-columns: repeat(4, 1fr); } }
-    @media (max-width: 600px)  { .site-grid { grid-template-columns: repeat(2, 1fr); } }
-    .site-card {
-      position: relative; display: flex; align-items: center; gap: 8px;
-      padding: 10px 11px; background: var(--panel); border: 1px solid var(--line);
-      border-radius: 12px; text-decoration: none; color: var(--text);
-      box-shadow: var(--shadow); min-width: 0;
-    }
-    .site-card .name {
-      font-size: 13px; font-weight: 600;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .favicon {
-      position: relative; width: 26px; height: 26px; border-radius: 7px;
-      background: #e2e8f0; display: inline-flex; align-items: center;
-      justify-content: center; overflow: hidden; font-size: 12px;
-      font-weight: 700; color: #475569; flex: none;
-    }
-    .favicon .fallback { line-height: 1; user-select: none; }
-    .favicon img {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: contain; background: #fff; padding: 2px;
-    }
-    .favicon.has-img .fallback { display: none; }
-    .categories-grid {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px; align-items: stretch;
-    }
-    @media (max-width: 900px) { .categories-grid { grid-template-columns: 1fr; } }
-    .category-block {
-      background: var(--panel); border: 1px solid var(--line);
-      border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
-      display: flex; flex-direction: column;
-    }
-    .category-block.fav-block { border-color: #fecaca; }
-    .category-header {
-      display: flex; align-items: center; gap: 8px;
-      margin-bottom: 10px; font-size: 14px; font-weight: 700;
-    }
-    .category-header .count { font-size: 11px; font-weight: 400; color: var(--muted); }
-    .fav-actions { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
-    .bm-btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 28px; height: 26px; padding: 0; border-radius: 8px;
-      background: #f97316; color: #fff !important; text-decoration: none;
-      font-size: 13px; cursor: grab; border: none; user-select: none;
-    }
-    .fav-add-btn {
-      border: none; background: #ef4444; color: #fff;
-      padding: 4px 11px; border-radius: 8px; font-size: 12px;
-      font-weight: 700; cursor: pointer;
-    }
-    .fav-folders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    @media (max-width: 600px) { .fav-folders { grid-template-columns: 1fr; } }
-    .fav-folder {
-      background: #fffafa; border: 1px dashed #fecaca;
-      border-radius: 12px; padding: 9px 10px; min-width: 0;
-    }
-    .fav-folder-header {
-      display: flex; align-items: center; gap: 6px;
-      margin-bottom: 7px; font-size: 12.5px; font-weight: 700; color: #7f1d1d;
-    }
-    .fav-folder-header .folder-count { font-size: 11px; color: #b91c1c; }
-    .folder-tools { margin-left: auto; display: none; gap: 4px; }
-    body.editing .folder-tools { display: inline-flex; }
-    .folder-tool-btn {
-      border: 1px solid #fecaca; background: #fff; color: #b91c1c;
-      border-radius: 6px; font-size: 10px; padding: 1px 6px; cursor: pointer;
-    }
-    .link-list { display: flex; flex-wrap: wrap; gap: 8px; min-height: 30px; align-items: center; }
-    .fav-folder .link-list { gap: 6px; }
-    .empty-hint { font-size: 11.5px; color: #b91c1c; opacity: .75; }
-    .link-chip {
-      position: relative; display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 10px; background: #f8fafc; border: 1px solid var(--line);
-      border-radius: 10px; text-decoration: none; color: var(--text); font-size: 13px;
-    }
-    .fav-folder .link-chip { padding: 4px 8px; font-size: 12px; border-radius: 8px; }
-    .link-chip .favicon { width: 18px; height: 18px; border-radius: 5px; font-size: 10px; }
-    .fav-folder .link-chip .favicon { width: 15px; height: 15px; font-size: 9px; }
-    .link-chip.temp { background: #fffbeb; border: 1px dashed #f59e0b; }
-    .link-chip .temp-badge {
-      font-size: 10px; color: #b45309; background: #fef3c7;
-      border: 1px solid #fde68a; padding: 0 4px; border-radius: 4px; margin-left: 2px;
-    }
-    .del-btn {
-      display: none; position: absolute; top: -6px; right: -6px;
-      width: 18px; height: 18px; border-radius: 50%; border: 1px solid #fecaca;
-      background: #fff; color: #dc2626; font-size: 10px;
-      cursor: pointer; align-items: center; justify-content: center; z-index: 2;
-    }
-    body.editing .del-btn { display: inline-flex; }
-    .move-btn {
-      display: none; position: absolute; top: -6px; right: 16px;
-      width: 18px; height: 18px; border-radius: 50%; border: 1px solid #bfdbfe;
-      background: #fff; color: #2563eb; font-size: 10px;
-      cursor: pointer; align-items: center; justify-content: center; z-index: 2;
-    }
-    body.editing .move-btn { display: inline-flex; }
-    .toast {
-      position: fixed; left: 50%; top: 16px; transform: translateX(-50%);
-      background: #1e293b; color: #fff; padding: 10px 16px; border-radius: 10px;
-      font-size: 13px; z-index: 100; display: none; max-width: 90vw; text-align: center;
-    }
-    .toast.show { display: block; }
-    .modal-mask {
-      position: fixed; inset: 0; background: rgba(15,23,42,.35);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
-    }
-    .modal-mask.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 420px; background: #fff;
-      border-radius: 16px; padding: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.25);
-    }
-    .modal h3 { margin: 0 0 14px; font-size: 16px; }
-    .modal label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
-    .modal input, .modal select {
-      width: 100%; padding: 9px 10px; border-radius: 10px;
-      border: 1px solid var(--line); font: inherit; font-size: 13px; outline: none;
-    }
-    .modal-note {
-      margin-top: 10px; font-size: 12px; color: #b45309;
-      background: #fffbeb; border: 1px dashed #f59e0b;
-      border-radius: 8px; padding: 8px 10px; line-height: 1.5;
-    }
-    .modal-error { color: #dc2626; font-size: 12px; margin-top: 8px; min-height: 16px; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-    .modal-actions button {
-      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line);
-      background: #fff; cursor: pointer; font: inherit; font-size: 13px;
-    }
-    .modal-actions button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-  </style>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>纯净导航 · 无广告主页</title>
+<style>
+:root{--bg:#f4f6f9;--panel:#fff;--text:#1e293b;--muted:#64748b;--line:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;--radius:14px;--shadow:0 1px 3px rgba(15,23,42,.06)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--text)}
+.header{background:var(--panel);border-bottom:1px solid var(--line);padding:22px 20px 20px}
+.header-inner{max-width:1240px;margin:0 auto;position:relative}
+.search-wrap{max-width:720px;margin:0 auto}
+.logo-line{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;font-size:19px;font-weight:800}
+.logo-line .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px rgba(37,99,235,.4)}
+.search-box{display:flex;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:5px;box-shadow:var(--shadow);position:relative}
+.search-box input,.search-box button{font:inherit;border:none;outline:none;background:transparent;color:var(--text)}
+.search-box input{flex:1;min-width:0;padding:10px 12px;font-size:15px}
+.search-box button.submit-btn{padding:9px 20px;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer;font-size:14px}
+.engine-select{position:relative;flex:none}
+.engine-btn{display:inline-flex;align-items:center;gap:6px;padding:0 10px;height:34px;border-right:1px solid var(--line);cursor:pointer;font-size:13px;background:transparent;border-radius:8px;color:var(--text)}
+.engine-btn .caret{color:var(--muted);font-size:11px;margin-left:2px}
+.engine-menu{position:absolute;top:calc(100% + 8px);left:0;min-width:190px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.14);padding:6px;display:none;z-index:40;max-height:340px;overflow-y:auto}
+.engine-menu.open{display:block}
+.engine-option{display:flex;align-items:center;gap:8px;width:100%;padding:7px 9px;border:none;background:transparent;border-radius:8px;cursor:pointer;font-size:13px;text-align:left;color:var(--text)}
+.engine-option.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.ico{position:relative;width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;font-size:10px;font-weight:700;color:#fff;flex:none;background:#64748b}
+.ico .fallback{line-height:1;user-select:none}
+.ico img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:1px}
+.ico.has-img .fallback{display:none}
+.mode-toggle{position:absolute;right:0;top:0;border:1px solid var(--line);background:#fff;color:var(--muted);padding:6px 11px;border-radius:10px;font-size:12px;cursor:pointer}
+body.editing .mode-toggle{background:var(--accent);color:#fff;border-color:var(--accent)}
+.edit-banner{display:none;max-width:1240px;margin:12px auto 0;padding:10px 14px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:13px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+body.editing .edit-banner{display:flex}
+.edit-banner .actions{display:flex;gap:8px;flex-wrap:wrap}
+.edit-banner button{border:1px solid #fdba74;background:#fff;color:#9a3412;padding:5px 10px;border-radius:8px;font-size:12px;cursor:pointer}
+.container{max-width:1240px;margin:0 auto;padding:20px 20px 64px}
+.section-title{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin:4px 0 12px}
+.section-title .tag{font-size:11px;color:var(--muted);background:var(--panel);border:1px solid var(--line);padding:2px 8px;border-radius:99px}
+.site-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin-bottom:24px}
+@media(max-width:1100px){.site-grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:600px){.site-grid{grid-template-columns:repeat(2,1fr)}}
+.site-card{position:relative;display:flex;align-items:center;gap:8px;padding:10px 11px;background:var(--panel);border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--text);box-shadow:var(--shadow);min-width:0}
+.site-card .name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.favicon{position:relative;width:26px;height:26px;border-radius:7px;background:#e2e8f0;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;font-size:12px;font-weight:700;color:#475569;flex:none}
+.favicon .fallback{line-height:1;user-select:none}
+.favicon img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:2px}
+.favicon.has-img .fallback{display:none}
+.categories-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+@media(max-width:900px){.categories-grid{grid-template-columns:1fr}}
+.category-block{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.category-block.fav-block{border-color:#fecaca}
+.category-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:14px;font-weight:700}
+.category-header .count{font-size:11px;font-weight:400;color:var(--muted)}
+.fav-actions{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+.bm-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:26px;padding:0;border-radius:8px;background:#f97316;color:#fff!important;text-decoration:none;font-size:13px;cursor:grab;border:none;user-select:none}
+.fav-add-btn{border:none;background:#ef4444;color:#fff;padding:4px 11px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+.fav-folders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.fav-folders{grid-template-columns:1fr}}
+.fav-folder{background:#fffafa;border:1px dashed #fecaca;border-radius:12px;padding:9px 10px;min-width:0}
+.fav-folder-header{display:flex;align-items:center;gap:6px;margin-bottom:7px;font-size:12.5px;font-weight:700;color:#7f1d1d}
+.fav-folder-header .folder-count{font-size:11px;color:#b91c1c}
+.folder-tools{margin-left:auto;display:none;gap:4px}
+body.editing .folder-tools{display:inline-flex}
+.folder-tool-btn{border:1px solid #fecaca;background:#fff;color:#b91c1c;border-radius:6px;font-size:10px;padding:1px 6px;cursor:pointer}
+.link-list{display:flex;flex-wrap:wrap;gap:8px;min-height:30px;align-items:center}
+.fav-folder .link-list{gap:6px}
+.empty-hint{font-size:11.5px;color:#b91c1c;opacity:.75}
+.link-chip{position:relative;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--text);font-size:13px}
+.fav-folder .link-chip{padding:4px 8px;font-size:12px;border-radius:8px}
+.link-chip .favicon{width:18px;height:18px;border-radius:5px;font-size:10px}
+.fav-folder .link-chip .favicon{width:15px;height:15px;font-size:9px}
+.link-chip.temp{background:#fffbeb;border:1px dashed #f59e0b}
+.link-chip .temp-badge{font-size:10px;color:#b45309;background:#fef3c7;border:1px solid #fde68a;padding:0 4px;border-radius:4px;margin-left:2px}
+.del-btn{display:none;position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;border:1px solid #fecaca;background:#fff;color:#dc2626;font-size:10px;cursor:pointer;align-items:center;justify-content:center;z-index:2}
+body.editing .del-btn{display:inline-flex}
+.move-btn{display:none;position:absolute;top:-6px;right:16px;width:18px;height:18px;border-radius:50%;border:1px solid #bfdbfe;background:#fff;color:#2563eb;font-size:10px;cursor:pointer;align-items:center;justify-content:center;z-index:2}
+body.editing .move-btn{display:inline-flex}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#1e293b;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:100;display:none;max-width:90vw;text-align:center}
+.toast.show{display:block}
+.modal-mask{position:fixed;inset:0;background:rgba(15,23,42,.35);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal-mask.open{display:flex}
+.modal{width:100%;max-width:420px;background:#fff;border-radius:16px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal h3{margin:0 0 14px;font-size:16px}
+.modal label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+.modal input,.modal select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:13px;outline:none}
+.modal-note{margin-top:10px;font-size:12px;color:#b45309;background:#fffbeb;border:1px dashed #f59e0b;border-radius:8px;padding:8px 10px;line-height:1.5}
+.modal-error{color:#dc2626;font-size:12px;margin-top:8px;min-height:16px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.modal-actions button{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font:inherit;font-size:13px}
+.modal-actions button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+</style>
 </head>
 <body>
-  <div class="toast" id="toast"></div>
-
-  <header class="header">
-    <div class="header-inner">
-      <button class="mode-toggle" id="modeBtn">⚙ 管理模式</button>
-      <div class="search-wrap">
-        <div class="logo-line"><span class="dot"></span> 纯净导航</div>
-        <form class="search-box" id="searchForm">
-          <div class="engine-select" id="engineSelect">
-            <button type="button" class="engine-btn" id="engineBtn">
-              <span class="ico" id="engineCurrentIcon" style="background:#2563eb"><span class="fallback">百</span></span>
-              <span id="engineCurrentName">百度</span>
-              <span class="caret">▾</span>
-            </button>
-            <div class="engine-menu" id="engineMenu"></div>
-          </div>
-          <input id="q" placeholder="输入关键词，回车搜索…" autocomplete="off" />
-          <button type="submit" class="submit-btn">搜索</button>
-        </form>
-      </div>
-    </div>
-    <div class="edit-banner">
-      <span>管理模式已开启（密码验证保护）。</span>
-      <div class="actions">
-        <button id="exportBtn">导出 JSON</button>
-        <label style="border:1px solid #fdba74;background:#fff;padding:5px 10px;border-radius:8px;cursor:pointer;">
-          导入 JSON<input id="importInput" type="file" accept="application/json" hidden />
-        </label>
-        <button id="pushGithubBtn">☁ 同步到云端</button>
-        <button id="pullGithubBtn">⬇ 从云端拉取</button>
-        <button id="resetDefaultBtn">恢复默认</button>
-        <button id="changePassBtn">修改密码</button>
-        <button id="doneEditBtn">完成并退出</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="container" id="app"></main>
-
-  <div class="modal-mask" id="passModal">
-    <div class="modal">
-      <h3>进入管理模式</h3>
-      <label>请输入管理密码</label>
-      <input id="passInput" type="password" placeholder="默认密码：123456" autocomplete="off" />
-      <div class="modal-error" id="passError"></div>
-      <div class="modal-actions">
-        <button id="passCancel">取消</button>
-        <button class="primary" id="passOk">验证进入</button>
-      </div>
+<div class="toast" id="toast"></div>
+<header class="header">
+  <div class="header-inner">
+    <button class="mode-toggle" id="modeBtn">⚙ 管理模式</button>
+    <div class="search-wrap">
+      <div class="logo-line"><span class="dot"></span> 纯净导航</div>
+      <form class="search-box" id="searchForm">
+        <div class="engine-select" id="engineSelect">
+          <button type="button" class="engine-btn" id="engineBtn">
+            <span class="ico" id="engineCurrentIcon" style="background:#2563eb"><span class="fallback">百</span></span>
+            <span id="engineCurrentName">百度</span><span class="caret">▾</span>
+          </button>
+          <div class="engine-menu" id="engineMenu"></div>
+        </div>
+        <input id="q" placeholder="输入关键词，回车搜索…" autocomplete="off"/>
+        <button type="submit" class="submit-btn">搜索</button>
+      </form>
     </div>
   </div>
-
-  <div class="modal-mask" id="changePassModal">
-    <div class="modal">
-      <h3>修改管理密码</h3>
-      <label>新密码（至少 4 位）</label>
-      <input id="newPassInput" type="password" placeholder="输入新密码" />
-      <div class="modal-error" id="newPassError"></div>
-      <div class="modal-actions">
-        <button id="newPassCancel">取消</button>
-        <button class="primary" id="newPassSave">保存</button>
-      </div>
+  <div class="edit-banner">
+    <span>管理模式已开启（密码验证保护）。</span>
+    <div class="actions">
+      <button id="exportBtn">导出 JSON</button>
+      <label style="border:1px solid #fdba74;background:#fff;padding:5px 10px;border-radius:8px;cursor:pointer;">导入 JSON<input id="importInput" type="file" accept="application/json" hidden/></label>
+      <button id="pushGithubBtn">☁ 同步到云端</button>
+      <button id="pullGithubBtn">⬇ 从云端拉取</button>
+      <button id="resetDefaultBtn">恢复默认</button>
+      <button id="changePassBtn">修改密码</button>
+      <button id="doneEditBtn">完成并退出</button>
     </div>
   </div>
+</header>
+<main class="container" id="app"></main>
 
-  <div class="modal-mask" id="addModal">
-    <div class="modal">
-      <h3 id="addModalTitle">快速收藏</h3>
-      <label>网站名称</label>
-      <input id="mName" placeholder="例如：我的博客" />
-      <label>网址</label>
-      <input id="mUrl" placeholder="https://example.com" />
-      <label>放到哪个分类 / 子文件夹</label>
-      <select id="mCat"></select>
-      <div class="modal-note" id="addModalNote" style="display:none;"></div>
-      <div class="modal-actions">
-        <button id="mCancel">取消</button>
-        <button class="primary" id="mSave">保存</button>
-      </div>
-    </div>
-  </div>
+<div class="modal-mask" id="passModal"><div class="modal"><h3>进入管理模式</h3><label>请输入管理密码</label><input id="passInput" type="password" placeholder="默认密码：123456"/><div class="modal-error" id="passError"></div><div class="modal-actions"><button id="passCancel">取消</button><button class="primary" id="passOk">验证进入</button></div></div></div>
+<div class="modal-mask" id="changePassModal"><div class="modal"><h3>修改管理密码</h3><label>新密码（至少 4 位）</label><input id="newPassInput" type="password" placeholder="输入新密码"/><div class="modal-error" id="newPassError"></div><div class="modal-actions"><button id="newPassCancel">取消</button><button class="primary" id="newPassSave">保存</button></div></div></div>
+<div class="modal-mask" id="addModal"><div class="modal"><h3 id="addModalTitle">快速收藏</h3><label>网站名称</label><input id="mName" placeholder="例如：我的博客"/><label>网址</label><input id="mUrl" placeholder="https://example.com"/><label>放到哪个分类 / 子文件夹</label><select id="mCat"></select><div class="modal-note" id="addModalNote" style="display:none;"></div><div class="modal-actions"><button id="mCancel">取消</button><button class="primary" id="mSave">保存</button></div></div></div>
 
 <script>
-/* 同步配置占位：部署前替换，不要把真实 Key 写进 README */
-const SYNC_CONFIG = {
-  workerUrl: "https://api.你的域名.com/",
-  syncKey: "你的同步密码"
-};
+const SYNC_CONFIG={workerUrl:"https://cuarenta.poison.de5.net/",syncKey:"xiaohuaxan"};
+const $=s=>document.querySelector(s);
+const store={get(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
+function getSyncConfig(){const l=store.get("clean_nav_sync_cfg",null);return l&&l.workerUrl&&l.syncKey?l:SYNC_CONFIG}
 
-const $ = (s) => document.querySelector(s);
-const store = {
-  get(key, fallback) {
-    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
-    catch { return fallback; }
-  },
-  set(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
-};
-function getSyncConfig() {
-  const local = store.get("clean_nav_sync_cfg", null);
-  if (local && local.workerUrl && local.syncKey) return local;
-  return SYNC_CONFIG;
+const engines=[
+["baidu","百度","www.baidu.com","#2932e1","https://www.baidu.com/s?wd="],
+["bing","Bing","www.bing.com","#008373","https://www.bing.com/search?q="],
+["google","Google","www.google.com","#ea4335","https://www.google.com/search?q="],
+["sogou","搜狗","www.sogou.com","#ff6600","https://www.sogou.com/web?query="],
+["360","360","www.so.com","#19b955","https://www.so.com/s?q="],
+["zhihu","知乎","www.zhihu.com","#0066ff","https://www.zhihu.com/search?type=content&q="],
+["bilibili","B站","www.bilibili.com","#fb7299","https://search.bilibili.com/all?keyword="],
+["weibo","微博","weibo.com","#e6162d","https://s.weibo.com/weibo?q="],
+["taobao","淘宝","www.taobao.com","#ff5000","https://s.taobao.com/search?q="],
+["github","GitHub","github.com","#24292f","https://github.com/search?q="]
+].map(a=>({id:a[0],name:a[1],host:a[2],color:a[3],url:a[4]}));
+let currentEngine=localStorage.getItem("clean_nav_360_engine")||"baidu";
+
+const famous=[
+["人民网","https://www.people.com.cn"],["新华网","https://www.xinhuanet.com"],["央视网","https://www.cctv.com"],["光明网","https://www.gmw.cn"],
+["央广网","https://www.cnr.cn"],["财新网","https://www.caixin.com"],["凤凰网","https://www.ifeng.com"],["新浪新闻","https://news.sina.com.cn"],
+["腾讯新闻","https://news.qq.com"],["网易新闻","https://news.163.com"],["澎湃新闻","https://www.thepaper.cn"],["今日头条","https://www.toutiao.com"],
+["界面新闻","https://www.jiemian.com"],["中国经济网","https://www.ce.cn"],["中国新闻网","https://www.chinanews.com.cn"],["观察者网","https://www.guancha.cn"]
+].map(a=>({name:a[0],url:a[1]}));
+
+const rawCats=[
+["即时通讯与社交","💬",[["X","https://x.com/"],["QQ","https://im.qq.com/"],["Signal","https://signal.org/"],["Skype","https://www.skype.com/"],["Slack","https://slack.com/"],["Discord","https://discord.com/"],["Telegram","https://web.telegram.org/"],["WhatsApp","https://web.whatsapp.com/"],["Instagram","https://www.instagram.com/"],["微信官网","https://weixin.qq.com/"],["网页版微信","https://wx.qq.com/"],["Messenger","https://www.messenger.com/"],["LinkedIn","https://www.linkedin.com/"],["Facebook","https://www.facebook.com/"],["Bluesky","https://bsky.app/"],["Mastodon","https://mastodon.social/"]]],
+["新闻综合与报刊","📰",[["人民网","https://www.people.com.cn"],["新华网","https://www.xinhuanet.com"],["央视网","https://www.cctv.com"],["光明网","https://www.gmw.cn"],["凤凰网","https://www.ifeng.com"],["财新网","https://www.caixin.com"],["新浪新闻","https://news.sina.com.cn"],["腾讯新闻","https://news.qq.com"],["网易新闻","https://news.163.com"],["澎湃新闻","https://www.thepaper.cn"],["今日头条","https://www.toutiao.com"],["中国新闻网","https://www.chinanews.com.cn"],["BBC","https://www.bbc.com/news"],["Reuters","https://www.reuters.com/"],["AP News","https://apnews.com/"],["The Guardian","https://www.theguardian.com/"]]],
+["短视频与直播","📺",[["B站","https://www.bilibili.com"],["抖音","https://www.douyin.com"],["快手","https://www.kuaishou.com"],["A站","https://www.acfun.cn"],["斗鱼","https://www.douyu.com"],["虎牙","https://www.huya.com"],["YY直播","https://www.yy.com"],["西瓜视频","https://www.ixigua.com"],["Twitch","https://www.twitch.tv"],["TikTok","https://www.tiktok.com"]]],
+["长视频与海外流媒体","🎬",[["优酷","https://www.youku.com"],["爱奇艺","https://www.iqiyi.com"],["芒果TV","https://www.mgtv.com"],["Netflix","https://www.netflix.com"],["YouTube","https://www.youtube.com"],["腾讯视频","https://v.qq.com"],["搜狐视频","https://tv.sohu.com"],["Disney+","https://www.disneyplus.com/"],["HBO Max","https://www.max.com/"],["Hulu","https://www.hulu.com/"],["Prime Video","https://www.primevideo.com/"],["Apple TV+","https://tv.apple.com/"]]],
+["购物与电商","🛒",[["淘宝","https://www.taobao.com"],["京东","https://www.jd.com"],["天猫","https://www.tmall.com"],["苏宁","https://www.suning.com"],["闲鱼","https://www.goofish.com"],["得物","https://www.dewu.com"],["亚马逊","https://www.amazon.cn"],["唯品会","https://www.vip.com"],["拼多多","https://www.pinduoduo.com"],["小米商城","https://www.mi.com"],["eBay","https://www.ebay.com/"],["AliExpress","https://www.aliexpress.com/"]]],
+["云服务与域名","☁️",[["Vercel","https://vercel.com/"],["Render","https://render.com/"],["Netlify","https://www.netlify.com/"],["ClouDNS","https://www.cloudns.net/"],["花生壳","https://hsk.oray.com/"],["AWS Lambda","https://aws.amazon.com/lambda/"],["Oracle Cloud","https://www.oracle.com/cloud/free/"],["Google Cloud","https://cloud.google.com/free"],["Firebase Hosting","https://firebase.google.com/products/hosting"],["Cloudflare Pages","https://pages.cloudflare.com/"],["Cloudflare Workers","https://workers.cloudflare.com/"],["Cloudflare Tunnel","https://www.cloudflare.com/products/tunnel/"]]],
+["设计创意与素材","🎨",[["Figma","https://www.figma.com/"],["Canva","https://www.canva.com/"],["Dribbble","https://dribbble.com/"],["Behance","https://www.behance.net/"],["站酷","https://www.zcool.com.cn/"],["Pinterest","https://www.pinterest.com/"],["Iconfont","https://www.iconfont.cn/"],["Flaticon","https://www.flaticon.com/"],["Unsplash","https://unsplash.com/"],["Pexels","https://www.pexels.com/"]]],
+["编程开发与开源","💻",[["GitHub","https://github.com/"],["MDN","https://developer.mozilla.org/"],["Stack Overflow","https://stackoverflow.com/"],["掘金","https://juejin.cn/"],["CSDN","https://www.csdn.net/"],["Gitee","https://gitee.com/"],["Vercel","https://vercel.com/"],["Cloudflare","https://www.cloudflare.com/"],["Docker Hub","https://hub.docker.com/"],["npm","https://www.npmjs.com/"],["Caniuse","https://caniuse.com/"],["LeetCode","https://leetcode.cn/"]]],
+["在线学习与学术","📚",[["edX","https://www.edx.org"],["MDN","https://developer.mozilla.org"],["豆瓣","https://www.douban.com"],["知乎","https://www.zhihu.com"],["菜鸟教程","https://www.runoob.com"],["学堂在线","https://www.xuetangx.com"],["Coursera","https://www.coursera.org"],["中国大学MOOC","https://www.icourse163.org"],["Khan Academy","https://www.khanacademy.org/"],["arXiv","https://arxiv.org/"],["Google Scholar","https://scholar.google.com/"],["ResearchGate","https://www.researchgate.net/"]]],
+["生活与出行","🏠",[["美团","https://www.meituan.com"],["携程","https://www.ctrip.com"],["链家","https://www.lianjia.com"],["12306","https://www.12306.cn"],["58同城","https://www.58.com"],["快递100","https://www.kuaidi100.com"],["高德地图","https://ditu.amap.com"],["百度地图","https://map.baidu.com"],["大众点评","https://www.dianping.com"],["Airbnb","https://www.airbnb.cn/"],["Booking","https://www.booking.com/"]]],
+["邮箱服务","📧",[["QQ邮箱","https://mail.qq.com"],["Gmail","https://mail.google.com"],["163邮箱","https://mail.163.com"],["126邮箱","https://mail.126.com"],["Outlook","https://outlook.live.com"],["Foxmail","https://www.foxmail.com"],["Yahoo Mail","https://mail.yahoo.com"],["Proton Mail","https://proton.me/mail"]]],
+["社区与论坛","🗣️",[["NGA","https://bbs.nga.cn"],["虎扑","https://www.hupu.com"],["V2EX","https://www.v2ex.com"],["Reddit","https://www.reddit.com"],["少数派","https://sspai.com"],["百度贴吧","https://tieba.baidu.com"],["吾爱破解","https://www.52pojie.cn"],["Quora","https://www.quora.com/"],["Discourse","https://meta.discourse.org/"]]],
+["音乐与音频","🎵",[["QQ音乐","https://y.qq.com"],["Spotify","https://www.spotify.com"],["酷狗音乐","https://www.kugou.com"],["SoundCloud","https://soundcloud.com"],["Apple Music","https://music.apple.com"],["网易云音乐","https://music.163.com"],["Audible","https://www.audible.com/"]]],
+["云盘与效率工具","🧰",[["Notion","https://www.notion.so/"],["Obsidian","https://obsidian.md/"],["百度网盘","https://pan.baidu.com/"],["阿里云盘","https://www.alipan.com/"],["Google Drive","https://drive.google.com/"],["Dropbox","https://www.dropbox.com/"],["Trello","https://trello.com/"],["Google Translate","https://translate.google.com/"],["DeepL","https://www.deepl.com/"]]],
+["游戏平台与资讯","🎮",[["GOG","https://www.gog.com"],["3DM","https://www.3dmgame.com"],["4399","https://www.4399.com"],["7K7K","https://www.7k7k.com"],["TapTap","https://www.taptap.cn"],["WeGame","https://www.wegame.com.cn"],["Epic Games","https://store.epicgames.com"],["Steam","https://store.steampowered.com"],["itch.io","https://itch.io/"],["游民星空","https://www.gamersky.com"]]],
+["金融与商业","📈",[["同花顺","https://www.10jqka.com.cn/"],["东方财富","https://www.eastmoney.com/"],["雪球","https://xueqiu.com/"],["TradingView","https://www.tradingview.com/"],["Bloomberg","https://www.bloomberg.com/"],["Yahoo Finance","https://finance.yahoo.com/"]]],
+["AI工具","🤖",[["豆包","https://www.doubao.com/"],["Kimi","https://kimi.moonshot.cn/"],["Grok","https://grok.com/"],["Dify","https://dify.ai/"],["Suno","https://suno.com/"],["Pika","https://pika.art/"],["Trae","https://www.trae.com.cn/"],["Gamma","https://gamma.app/"],["Cursor","https://www.cursor.com/"],["Claude","https://claude.ai/"],["Gemini","https://gemini.google.com/"],["Runway","https://runwayml.com/"],["ChatGPT","https://chat.openai.com/"],["DeepSeek","https://chat.deepseek.com/"],["即梦AI","https://jimeng.jianying.com/"],["可灵AI","https://klingai.kuaishou.com/"],["通义千问","https://tongyi.aliyun.com/"],["文心一言","https://yiyan.baidu.com/"],["腾讯元宝","https://yuanbao.tencent.com/"],["讯飞星火","https://xinghuo.xfyun.cn/"],["文心快码","https://comate.baidu.com/"],["海螺视频","https://hailuoai.com/video"],["Midjourney","https://www.midjourney.com/"],["Perplexity","https://www.perplexity.ai/"],["秘塔AI搜索","https://metaso.cn/"],["Coze 扣子","https://www.coze.cn/"],["ElevenLabs","https://elevenlabs.io/"],["GitHub Copilot","https://github.com/features/copilot"]]]
+];
+
+function defaultFavFolders(){return[["默认收藏","📁"],["工作开发","💼"],["学习资料","📚"],["工具效率","🧰"],["影音娱乐","🎬"],["生活购物","🛒"]].map(a=>({name:a[0],icon:a[1],links:[]}))}
+function buildDefaultData(){
+  return{
+    famous:famous.map(x=>({...x})),
+    categories:rawCats.map(c=>({name:c[0],icon:c[1],links:c[2].map(l=>({name:l[0],url:l[1]}))})).concat([{name:"我的收藏",icon:"⭐",folders:defaultFavFolders(),links:[]}])
+  };
 }
 
-const engines = [
-  { id: "baidu", name: "百度", host: "www.baidu.com", color: "#2932e1", url: "https://www.baidu.com/s?wd=" },
-  { id: "bing", name: "Bing", host: "www.bing.com", color: "#008373", url: "https://www.bing.com/search?q=" },
-  { id: "google", name: "Google", host: "www.google.com", color: "#ea4335", url: "https://www.google.com/search?q=" },
-  { id: "sogou", name: "搜狗", host: "www.sogou.com", color: "#ff6600", url: "https://www.sogou.com/web?query=" },
-  { id: "360", name: "360", host: "www.so.com", color: "#19b955", url: "https://www.so.com/s?q=" },
-  { id: "zhihu", name: "知乎", host: "www.zhihu.com", color: "#0066ff", url: "https://www.zhihu.com/search?type=content&q=" },
-  { id: "bilibili", name: "B站", host: "www.bilibili.com", color: "#fb7299", url: "https://search.bilibili.com/all?keyword=" },
-  { id: "weibo", name: "微博", host: "weibo.com", color: "#e6162d", url: "https://s.weibo.com/weibo?q=" },
-  { id: "taobao", name: "淘宝", host: "www.taobao.com", color: "#ff5000", url: "https://s.taobao.com/search?q=" },
-  { id: "github", name: "GitHub", host: "github.com", color: "#24292f", url: "https://github.com/search?q=" }
-];
-let currentEngine = localStorage.getItem("clean_nav_360_engine") || "baidu";
-
-const defaultFavFolders = () => [
-  { name: "默认收藏", icon: "📁", links: [] },
-  { name: "工作开发", icon: "💼", links: [] },
-  { name: "学习资料", icon: "📚", links: [] },
-  { name: "工具效率", icon: "🧰", links: [] },
-  { name: "影音娱乐", icon: "🎬", links: [] },
-  { name: "生活购物", icon: "🛒", links: [] }
-];
-
-const defaultData = {
-  famous: [
-    { name: "人民网", url: "https://www.people.com.cn" },
-    { name: "新华网", url: "https://www.xinhuanet.com" },
-    { name: "央视网", url: "https://www.cctv.com" },
-    { name: "光明网", url: "https://www.gmw.cn" },
-    { name: "央广网", url: "https://www.cnr.cn" },
-    { name: "财新网", url: "https://www.caixin.com" },
-    { name: "凤凰网", url: "https://www.ifeng.com" },
-    { name: "新浪新闻", url: "https://news.sina.com.cn" },
-    { name: "腾讯新闻", url: "https://news.qq.com" },
-    { name: "网易新闻", url: "https://news.163.com" },
-    { name: "澎湃新闻", url: "https://www.thepaper.cn" },
-    { name: "今日头条", url: "https://www.toutiao.com" },
-    { name: "界面新闻", url: "https://www.jiemian.com" },
-    { name: "中国经济网", url: "https://www.ce.cn" },
-    { name: "中国新闻网", url: "https://www.chinanews.com.cn" },
-    { name: "观察者网", url: "https://www.guancha.cn" }
-  ],
-  categories: [
-    { name: "即时通讯与社交", icon: "💬", links: [
-      { name: "X", url: "https://x.com/" },
-      { name: "QQ", url: "https://im.qq.com/" },
-      { name: "Signal", url: "https://signal.org/" },
-      { name: "Skype", url: "https://www.skype.com/" },
-      { name: "Slack", url: "https://slack.com/" },
-      { name: "Discord", url: "https://discord.com/" },
-      { name: "Telegram", url: "https://web.telegram.org/" },
-      { name: "WhatsApp", url: "https://web.whatsapp.com/" },
-      { name: "Instagram", url: "https://www.instagram.com/" },
-      { name: "微信官网", url: "https://weixin.qq.com/" },
-      { name: "网页版微信", url: "https://wx.qq.com/" },
-      { name: "Messenger", url: "https://www.messenger.com/" },
-      { name: "LinkedIn", url: "https://www.linkedin.com/" },
-      { name: "Facebook", url: "https://www.facebook.com/" },
-      { name: "Bluesky", url: "https://bsky.app/" },
-      { name: "Mastodon", url: "https://mastodon.social/" }
-    ]},
-    { name: "新闻综合与报刊", icon: "📰", links: [
-      { name: "人民网", url: "https://www.people.com.cn" },
-      { name: "新华网", url: "https://www.xinhuanet.com" },
-      { name: "央视网", url: "https://www.cctv.com" },
-      { name: "光明网", url: "https://www.gmw.cn" },
-      { name: "凤凰网", url: "https://www.ifeng.com" },
-      { name: "财新网", url: "https://www.caixin.com" },
-      { name: "新浪新闻", url: "https://news.sina.com.cn" },
-      { name: "腾讯新闻", url: "https://news.qq.com" },
-      { name: "网易新闻", url: "https://news.163.com" },
-      { name: "澎湃新闻", url: "https://www.thepaper.cn" },
-      { name: "今日头条", url: "https://www.toutiao.com" },
-      { name: "中国新闻网", url: "https://www.chinanews.com.cn" },
-      { name: "BBC", url: "https://www.bbc.com/news" },
-      { name: "Reuters", url: "https://www.reuters.com/" },
-      { name: "AP News", url: "https://apnews.com/" },
-      { name: "The Guardian", url: "https://www.theguardian.com/" }
-    ]},
-    { name: "短视频与直播", icon: "📺", links: [
-      { name: "B站", url: "https://www.bilibili.com" },
-      { name: "抖音", url: "https://www.douyin.com" },
-      { name: "快手", url: "https://www.kuaishou.com" },
-      { name: "A站", url: "https://www.acfun.cn" },
-      { name: "斗鱼", url: "https://www.douyu.com" },
-      { name: "虎牙", url: "https://www.huya.com" },
-      { name: "YY直播", url: "https://www.yy.com" },
-      { name: "西瓜视频", url: "https://www.ixigua.com" },
-      { name: "Twitch", url: "https://www.twitch.tv" },
-      { name: "TikTok", url: "https://www.tiktok.com" }
-    ]},
-    { name: "长视频与海外流媒体", icon: "🎬", links: [
-      { name: "优酷", url: "https://www.youku.com" },
-      { name: "爱奇艺", url: "https://www.iqiyi.com" },
-      { name: "芒果TV", url: "https://www.mgtv.com" },
-      { name: "Netflix", url: "https://www.netflix.com" },
-      { name: "YouTube", url: "https://www.youtube.com" },
-      { name: "腾讯视频", url: "https://v.qq.com" },
-      { name: "搜狐视频", url: "https://tv.sohu.com" },
-      { name: "Disney+", url: "https://www.disneyplus.com/" },
-      { name: "HBO Max", url: "https://www.max.com/" },
-      { name: "Hulu", url: "https://www.hulu.com/" },
-      { name: "Prime Video", url: "https://www.primevideo.com/" },
-      { name: "Apple TV+", url: "https://tv.apple.com/" }
-    ]},
-    { name: "购物与电商", icon: "🛒", links: [
-      { name: "淘宝", url: "https://www.taobao.com" },
-      { name: "京东", url: "https://www.jd.com" },
-      { name: "天猫", url: "https://www.tmall.com" },
-      { name: "苏宁", url: "https://www.suning.com" },
-      { name: "闲鱼", url: "https://www.goofish.com" },
-      { name: "得物", url: "https://www.dewu.com" },
-      { name: "亚马逊", url: "https://www.amazon.cn" },
-      { name: "唯品会", url: "https://www.vip.com" },
-      { name: "拼多多", url: "https://www.pinduoduo.com" },
-      { name: "小米商城", url: "https://www.mi.com" },
-      { name: "eBay", url: "https://www.ebay.com/" },
-      { name: "AliExpress", url: "https://www.aliexpress.com/" }
-    ]},
-    { name: "云服务与域名", icon: "☁️", links: [
-      { name: "Vercel", url: "https://vercel.com/" },
-      { name: "Render", url: "https://render.com/" },
-      { name: "Netlify", url: "https://www.netlify.com/" },
-      { name: "ClouDNS", url: "https://www.cloudns.net/" },
-      { name: "花生壳", url: "https://hsk.oray.com/" },
-      { name: "AWS Lambda", url: "https://aws.amazon.com/lambda/" },
-      { name: "Oracle Cloud", url: "https://www.oracle.com/cloud/free/" },
-      { name: "Google Cloud", url: "https://cloud.google.com/free" },
-      { name: "Firebase Hosting", url: "https://firebase.google.com/products/hosting" },
-      { name: "Cloudflare Pages", url: "https://pages.cloudflare.com/" },
-      { name: "Cloudflare Workers", url: "https://workers.cloudflare.com/" },
-      { name: "Cloudflare Tunnel", url: "https://www.cloudflare.com/products/tunnel/" }
-    ]},
-    { name: "设计创意与素材", icon: "🎨", links: [
-      { name: "Figma", url: "https://www.figma.com/" },
-      { name: "Canva", url: "https://www.canva.com/" },
-      { name: "Dribbble", url: "https://dribbble.com/" },
-      { name: "Behance", url: "https://www.behance.net/" },
-      { name: "站酷", url: "https://www.zcool.com.cn/" },
-      { name: "Pinterest", url: "https://www.pinterest.com/" },
-      { name: "Iconfont", url: "https://www.iconfont.cn/" },
-      { name: "Flaticon", url: "https://www.flaticon.com/" },
-      { name: "Unsplash", url: "https://unsplash.com/" },
-      { name: "Pexels", url: "https://www.pexels.com/" }
-    ]},
-    { name: "编程开发与开源", icon: "💻", links: [
-      { name: "GitHub", url: "https://github.com/" },
-      { name: "MDN", url: "https://developer.mozilla.org/" },
-      { name: "Stack Overflow", url: "https://stackoverflow.com/" },
-      { name: "掘金", url: "https://juejin.cn/" },
-      { name: "CSDN", url: "https://www.csdn.net/" },
-      { name: "Gitee", url: "https://gitee.com/" },
-      { name: "Vercel", url: "https://vercel.com/" },
-      { name: "Cloudflare", url: "https://www.cloudflare.com/" },
-      { name: "Docker Hub", url: "https://hub.docker.com/" },
-      { name: "npm", url: "https://www.npmjs.com/" },
-      { name: "Caniuse", url: "https://caniuse.com/" },
-      { name: "LeetCode", url: "https://leetcode.cn/" }
-    ]},
-    { name: "在线学习与学术", icon: "📚", links: [
-      { name: "edX", url: "https://www.edx.org" },
-      { name: "MDN", url: "https://developer.mozilla.org" },
-      { name: "豆瓣", url: "https://www.douban.com" },
-      { name: "知乎", url: "https://www.zhihu.com" },
-      { name: "菜鸟教程", url: "https://www.runoob.com" },
-      { name: "学堂在线", url: "https://www.xuetangx.com" },
-      { name: "Coursera", url: "https://www.coursera.org" },
-      { name: "中国大学MOOC", url: "https://www.icourse163.org" },
-      { name: "Khan Academy", url: "https://www.khanacademy.org/" },
-      { name: "arXiv", url: "https://arxiv.org/" },
-      { name: "Google Scholar", url: "https://scholar.google.com/" },
-      { name: "ResearchGate", url: "https://www.researchgate.net/" }
-    ]},
-    { name: "生活与出行", icon: "🏠", links: [
-      { name: "美团", url: "https://www.meituan.com" },
-      { name: "携程", url: "https://www.ctrip.com" },
-      { name: "链家", url: "https://www.lianjia.com" },
-      { name: "12306", url: "https://www.12306.cn" },
-      { name: "58同城", url: "https://www.58.com" },
-      { name: "快递100", url: "https://www.kuaidi100.com" },
-      { name: "高德地图", url: "https://ditu.amap.com" },
-      { name: "百度地图", url: "https://map.baidu.com" },
-      { name: "大众点评", url: "https://www.dianping.com" },
-      { name: "Airbnb", url: "https://www.airbnb.cn/" },
-      { name: "Booking", url: "https://www.booking.com/" }
-    ]},
-    { name: "邮箱服务", icon: "📧", links: [
-      { name: "QQ邮箱", url: "https://mail.qq.com" },
-      { name: "Gmail", url: "https://mail.google.com" },
-      { name: "163邮箱", url: "https://mail.163.com" },
-      { name: "126邮箱", url: "https://mail.126.com" },
-      { name: "Outlook", url: "https://outlook.live.com" },
-      { name: "Foxmail", url: "https://www.foxmail.com" },
-      { name: "Yahoo Mail", url: "https://mail.yahoo.com" },
-      { name: "Proton Mail", url: "https://proton.me/mail" }
-    ]},
-    { name: "社区与论坛", icon: "🗣️", links: [
-      { name: "NGA", url: "https://bbs.nga.cn" },
-      { name: "虎扑", url: "https://www.hupu.com" },
-      { name: "V2EX", url: "https://www.v2ex.com" },
-      { name: "Reddit", url: "https://www.reddit.com" },
-      { name: "少数派", url: "https://sspai.com" },
-      { name: "百度贴吧", url: "https://tieba.baidu.com" },
-      { name: "吾爱破解", url: "https://www.52pojie.cn" },
-      { name: "Quora", url: "https://www.quora.com/" },
-      { name: "Discourse", url: "https://meta.discourse.org/" }
-    ]},
-    { name: "音乐与音频", icon: "🎵", links: [
-      { name: "QQ音乐", url: "https://y.qq.com" },
-      { name: "Spotify", url: "https://www.spotify.com" },
-      { name: "酷狗音乐", url: "https://www.kugou.com" },
-      { name: "SoundCloud", url: "https://soundcloud.com" },
-      { name: "Apple Music", url: "https://music.apple.com" },
-      { name: "网易云音乐", url: "https://music.163.com" },
-      { name: "Audible", url: "https://www.audible.com/" }
-    ]},
-    { name: "云盘与效率工具", icon: "🧰", links: [
-      { name: "Notion", url: "https://www.notion.so/" },
-      { name: "Obsidian", url: "https://obsidian.md/" },
-      { name: "百度网盘", url: "https://pan.baidu.com/" },
-      { name: "阿里云盘", url: "https://www.alipan.com/" },
-      { name: "Google Drive", url: "https://drive.google.com/" },
-      { name: "Dropbox", url: "https://www.dropbox.com/" },
-      { name: "Trello", url: "https://trello.com/" },
-      { name: "Google Translate", url: "https://translate.google.com/" },
-      { name: "DeepL", url: "https://www.deepl.com/" }
-    ]},
-    { name: "游戏平台与资讯", icon: "🎮", links: [
-      { name: "GOG", url: "https://www.gog.com" },
-      { name: "3DM", url: "https://www.3dmgame.com" },
-      { name: "4399", url: "https://www.4399.com" },
-      { name: "7K7K", url: "https://www.7k7k.com" },
-      { name: "TapTap", url: "https://www.taptap.cn" },
-      { name: "WeGame", url: "https://www.wegame.com.cn" },
-      { name: "Epic Games", url: "https://store.epicgames.com" },
-      { name: "Steam", url: "https://store.steampowered.com" },
-      { name: "itch.io", url: "https://itch.io/" },
-      { name: "游民星空", url: "https://www.gamersky.com" }
-    ]},
-    { name: "金融与商业", icon: "📈", links: [
-      { name: "同花顺", url: "https://www.10jqka.com.cn/" },
-      { name: "东方财富", url: "https://www.eastmoney.com/" },
-      { name: "雪球", url: "https://xueqiu.com/" },
-      { name: "TradingView", url: "https://www.tradingview.com/" },
-      { name: "Bloomberg", url: "https://www.bloomberg.com/" },
-      { name: "Yahoo Finance", url: "https://finance.yahoo.com/" }
-    ]},
-    { name: "AI工具", icon: "🤖", links: [
-      { name: "豆包", url: "https://www.doubao.com/" },
-      { name: "Kimi", url: "https://kimi.moonshot.cn/" },
-      { name: "Grok", url: "https://grok.com/" },
-      { name: "Dify", url: "https://dify.ai/" },
-      { name: "Suno", url: "https://suno.com/" },
-      { name: "Pika", url: "https://pika.art/" },
-      { name: "Trae", url: "https://www.trae.com.cn/" },
-      { name: "Gamma", url: "https://gamma.app/" },
-      { name: "Cursor", url: "https://www.cursor.com/" },
-      { name: "Claude", url: "https://claude.ai/" },
-      { name: "Gemini", url: "https://gemini.google.com/" },
-      { name: "Runway", url: "https://runwayml.com/" },
-      { name: "ChatGPT", url: "https://chat.openai.com/" },
-      { name: "DeepSeek", url: "https://chat.deepseek.com/" },
-      { name: "即梦AI", url: "https://jimeng.jianying.com/" },
-      { name: "可灵AI", url: "https://klingai.kuaishou.com/" },
-      { name: "通义千问", url: "https://tongyi.aliyun.com/" },
-      { name: "文心一言", url: "https://yiyan.baidu.com/" },
-      { name: "腾讯元宝", url: "https://yuanbao.tencent.com/" },
-      { name: "讯飞星火", url: "https://xinghuo.xfyun.cn/" },
-      { name: "文心快码", url: "https://comate.baidu.com/" },
-      { name: "海螺视频", url: "https://hailuoai.com/video" },
-      { name: "Midjourney", url: "https://www.midjourney.com/" },
-      { name: "Perplexity", url: "https://www.perplexity.ai/" },
-      { name: "秘塔AI搜索", url: "https://metaso.cn/" },
-      { name: "Coze 扣子", url: "https://www.coze.cn/" },
-      { name: "ElevenLabs", url: "https://elevenlabs.io/" },
-      { name: "GitHub Copilot", url: "https://github.com/features/copilot" }
-    ]},
-    { name: "我的收藏", icon: "⭐", folders: defaultFavFolders(), links: [] }
-  ]
-};
-
-const dataKey = "clean_nav_360_v10";
-const oldDataKey = "clean_nav_360_v9";
-const passKey = "clean_nav_360_pass";
-const DEFAULT_PASS = "123456";
-
-function buildInitialData() {
-  const fresh = JSON.parse(JSON.stringify(defaultData));
-  const old = store.get(oldDataKey, null) || store.get("clean_nav_360_v8", null);
-  if (old && Array.isArray(old.categories)) {
-    const oldFav = old.categories.find(c => c.name === "我的收藏");
-    if (oldFav) {
-      const newFav = fresh.categories.find(c => c.name === "我的收藏");
-      if (Array.isArray(oldFav.folders)) {
-        oldFav.folders.forEach(of => {
-          if (of && of.name && Array.isArray(of.links) && of.links.length) {
-            let nf = newFav.folders.find(f => f.name === of.name);
-            if (!nf) {
-              nf = { name: of.name, icon: of.icon || "📁", links: [] };
-              newFav.folders.push(nf);
-            }
-            of.links.forEach(l => {
-              if (l && l.url && !nf.links.some(x => x.url === l.url)) nf.links.push(l);
-            });
-          }
-        });
-      }
+const dataKey="clean_nav_360_v10",oldKey="clean_nav_360_v9",passKey="clean_nav_360_pass",DEFAULT_PASS="123456";
+function initData(){
+  const fresh=buildDefaultData();
+  const old=store.get(oldKey,null);
+  if(old&&Array.isArray(old.categories)){
+    const of=old.categories.find(c=>c.name==="我的收藏");
+    const nf=fresh.categories.find(c=>c.name==="我的收藏");
+    if(of&&nf&&Array.isArray(of.folders)){
+      of.folders.forEach(f=>{
+        if(!f||!f.name)return;
+        let tf=nf.folders.find(x=>x.name===f.name);
+        if(!tf){tf={name:f.name,icon:f.icon||"📁",links:[]};nf.folders.push(tf)}
+        (f.links||[]).forEach(l=>{if(l&&l.url&&!tf.links.some(x=>x.url===l.url))tf.links.push(l)});
+      });
     }
   }
   return fresh;
 }
 
-let data = store.get(dataKey, null) || buildInitialData();
-let editing = false;
-let pendingFavs = [];
+let data=store.get(dataKey,null)||initData();
+let editing=false,pendingFavs=[];
+const saveData=()=>store.set(dataKey,data);
+const getPass=()=>localStorage.getItem(passKey)||DEFAULT_PASS;
+const setPass=v=>localStorage.setItem(passKey,v);
 
-function saveData() { store.set(dataKey, data); }
-function getPass() { return localStorage.getItem(passKey) || DEFAULT_PASS; }
-function setPass(v) { localStorage.setItem(passKey, v); }
-
-function ensureMyFav() {
-  if (!Array.isArray(data.categories)) data.categories = [];
-  let fav = data.categories.find(c => c.name === "我的收藏");
-  if (!fav) {
-    fav = { name: "我的收藏", icon: "⭐", folders: defaultFavFolders(), links: [] };
-    data.categories.push(fav);
-    saveData();
-  }
-  if (!Array.isArray(fav.folders)) fav.folders = [];
-  if (!fav.folders.length) fav.folders = defaultFavFolders();
-  fav.folders.forEach(f => {
-    if (!f.icon) f.icon = "📁";
-    if (!Array.isArray(f.links)) f.links = [];
-  });
-  return fav;
-}
-
-function escapeHtml(s = "") {
-  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-}
-function hostOf(url) {
-  try { return new URL(url).hostname; } catch { return ""; }
-}
-function charLen(s = "") { return Array.from(String(s).trim()).length; }
-function sortByLength(list) {
-  return list.sort((a, b) => charLen(a.name) - charLen(b.name) || String(a.name).localeCompare(String(b.name), "zh-CN"));
-}
-function buildImgHtml(host) {
-  if (!host) return "";
-  const ddg = `https://icons.duckduckgo.com/ip3/${host}.ico`;
-  const yandex = `https://favicon.yandex.net/favicon/${host}`;
-  const google = `https://www.google.com/s2/favicons?domain=${host}&sz=64`;
-  return `<img src="${ddg}" alt="" loading="lazy"
-    onload="this.parentElement.classList.add('has-img')"
-    onerror="if(!this.dataset.tryYandex){this.dataset.tryYandex='1';this.src='${yandex}';}else if(!this.dataset.tryGoogle){this.dataset.tryGoogle='1';this.src='${google}';}else{this.remove();}">`;
-}
-function icoHtml(host, name, color = "#64748b", cls = "ico") {
-  const initial = escapeHtml((name || host || "?").slice(0, 1).toUpperCase());
-  return `<span class="${cls}" style="background:${color}"><span class="fallback">${initial}</span>${buildImgHtml(host)}</span>`;
-}
-function faviconHtml(url, name) {
-  return icoHtml(hostOf(url), name, "#cbd5e1", "favicon");
-}
-function showToast(msg) {
-  const t = $("#toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  clearTimeout(window.__toastTimer);
-  window.__toastTimer = setTimeout(() => t.classList.remove("show"), 4200);
-}
-
-function buildBookmarkletHref() {
-  const cfg = getSyncConfig();
-  const script = `javascript:(function(){
-    if(window.__cnBox){window.__cnBox.remove();window.__cnBox=null;return;}
-    var W=${JSON.stringify(cfg.workerUrl)},K=${JSON.stringify(cfg.syncKey)};
-    var u=location.href,t=(document.title||u).slice(0,60);
-    var root=document.createElement('div');
-    root.style.cssText='position:fixed;top:20px;right:20px;z-index:2147483647';
-    document.documentElement.appendChild(root);
-    window.__cnBox=root;
-    var sh=root.attachShadow({mode:'open'});
-    function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-    sh.innerHTML='<style>*{box-sizing:border-box;font-family:system-ui,sans-serif}'
-      +'.box{width:320px;background:#fff;color:#1e293b;border:1px solid #e2e8f0;border-radius:14px;padding:14px;box-shadow:0 12px 32px rgba(15,23,42,.2)}'
-      +'.box h4{margin:0 0 10px;font-size:14px;font-weight:800}'
-      +'.box label{display:block;font-size:11px;color:#64748b;margin:8px 0 3px}'
-      +'.box input,.box select{width:100%;padding:7px 8px;border:1px solid #e2e8f0;border-radius:8px;font-size:12px;outline:none;background:#fff;color:#1e293b}'
-      +'#cn_s{margin-top:8px;font-size:11.5px;min-height:16px;color:#64748b}'
-      +'.act{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}'
-      +'.act button{padding:6px 12px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;font-size:12px;cursor:pointer}'
-      +'#cn_ok{background:#ef4444;color:#fff;border-color:#ef4444;font-weight:700}'
-      +'</style><div class="box"><h4>⭐ 收藏到纯净导航</h4>'
-      +'<label>网站名称</label><input id="cn_n" value="'+esc(t)+'">'
-      +'<label>网址</label><input id="cn_u" value="'+esc(u)+'">'
-      +'<label>保存到子文件夹</label><select id="cn_f"><option value="默认收藏">默认收藏</option></select>'
-      +'<div id="cn_s"></div><div class="act"><button id="cn_c">取消</button><button id="cn_ok">保存收藏</button></div></div>';
-    var $=function(id){return sh.getElementById(id)};
-    $('cn_c').onclick=function(){root.remove();window.__cnBox=null;};
-    fetch(W+'?t='+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(d){
-      if(!d)return;
-      var fav=(d.categories||[]).find(function(c){return c.name==='我的收藏'});
-      var fs=(fav&&fav.folders)||[];
-      if(fs.length)$('cn_f').innerHTML=fs.map(function(f){return '<option value="'+esc(f.name)+'">'+esc((f.icon||'📁')+' '+f.name)+'</option>'}).join('');
-    }).catch(function(){});
-    $('cn_ok').onclick=async function(){
-      var name=$('cn_n').value.trim(),url=$('cn_u').value.trim(),folder=$('cn_f').value;
-      if(!name||!url)return;
-      $('cn_ok').disabled=true;$('cn_s').textContent='正在同步…';
-      try{
-        var gr=await fetch(W+'?t='+Date.now());
-        var data=gr.ok?await gr.json():{famous:[],categories:[]};
-        if(!Array.isArray(data.categories))data.categories=[];
-        var fav=data.categories.find(function(c){return c.name==='我的收藏'});
-        if(!fav){fav={name:'我的收藏',icon:'⭐',folders:[],links:[]};data.categories.push(fav);}
-        if(!Array.isArray(fav.folders))fav.folders=[];
-        if(!fav.folders.length)fav.folders.push({name:'默认收藏',icon:'📁',links:[]});
-        fav.folders.forEach(function(f){if(!Array.isArray(f.links))f.links=[];});
-        var tf=fav.folders.find(function(f){return f.name===folder});
-        if(!tf){tf={name:folder,icon:'📁',links:[]};fav.folders.push(tf);}
-        tf.links.push({name:name,url:url});
-        var pr=await fetch(W,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:K,path:'links.json',data:data})});
-        if(!pr.ok)throw new Error(await pr.text());
-        $('cn_s').style.color='#16a34a';$('cn_s').textContent='✓ 已收藏';
-        setTimeout(function(){root.remove();window.__cnBox=null;},900);
-      }catch(e){$('cn_s').style.color='#dc2626';$('cn_s').textContent='失败：'+e.message;$('cn_ok').disabled=false;}
-    };
-  })();`;
-  return "javascript:" + encodeURIComponent(script);
-}
-
-function renderEngineSelect() {
-  const cur = engines.find(e => e.id === currentEngine) || engines[0];
-  const iconEl = $("#engineCurrentIcon");
-  iconEl.style.background = cur.color;
-  iconEl.innerHTML = `<span class="fallback">${escapeHtml(cur.name.slice(0, 1))}</span>${buildImgHtml(cur.host)}`;
-  $("#engineCurrentName").textContent = cur.name;
-  $("#engineMenu").innerHTML = engines.map(e => `
-    <button type="button" class="engine-option ${e.id === currentEngine ? "active" : ""}" data-id="${e.id}">
-      ${icoHtml(e.host, e.name, e.color, "ico")}<span>${escapeHtml(e.name)}</span>
-    </button>
-  `).join("");
-  $("#engineMenu").querySelectorAll(".engine-option").forEach(btn => {
-    btn.onclick = (ev) => {
-      ev.stopPropagation();
-      currentEngine = btn.dataset.id;
-      localStorage.setItem("clean_nav_360_engine", currentEngine);
-      renderEngineSelect();
-      $("#engineMenu").classList.remove("open");
-    };
-  });
-}
-$("#engineBtn").onclick = (e) => {
-  e.stopPropagation();
-  $("#engineMenu").classList.toggle("open");
-};
-document.addEventListener("click", () => $("#engineMenu").classList.remove("open"));
-
-function countCatLinks(cat) {
-  if (cat.name === "我的收藏" && Array.isArray(cat.folders)) {
-    return cat.folders.reduce((s, f) => s + (f.links?.length || 0), 0);
-  }
-  return cat.links?.length || 0;
-}
-
-function render() {
-  const favCat = ensureMyFav();
-  const app = $("#app");
-
-  sortByLength(data.famous);
-  data.categories.forEach(cat => {
-    if (cat.name === "我的收藏") (cat.folders || []).forEach(f => sortByLength(f.links));
-    else sortByLength(cat.links);
-  });
-  sortByLength(pendingFavs);
-
-  const totalCategoryCount =
-    data.categories.reduce((sum, cat) => sum + countCatLinks(cat), 0) + pendingFavs.length;
-
-  let html = "";
-  html += `<div class="section-title">🔥 权威新闻媒体 <span class="tag">${data.famous.length} 个</span></div>`;
-  html += `<div class="site-grid">`;
-  data.famous.forEach((site, idx) => {
-    html += `<a class="site-card" href="${escapeHtml(site.url)}" target="_blank" rel="noopener">
-      ${faviconHtml(site.url, site.name)}<span class="name">${escapeHtml(site.name)}</span>
-      <button class="del-btn" data-type="famous" data-index="${idx}" title="删除">✕</button></a>`;
-  });
-  html += `</div>`;
-
-  html += `<div class="section-title">🗂 分类导航 <span class="tag">共 ${totalCategoryCount} 个</span></div>`;
-  html += `<div class="categories-grid">`;
-
-  data.categories.forEach((cat, ci) => {
-    const isMyFav = cat.name === "我的收藏";
-    if (isMyFav) {
-      const folders = cat.folders || [];
-      const totalCount = folders.reduce((s, f) => s + (f.links?.length || 0), 0) + pendingFavs.length;
-      html += `<div class="category-block fav-block">
-        <div class="category-header">
-          <span>${cat.icon} ${escapeHtml(cat.name)} <span class="count">${totalCount}</span></span>
-          <div class="fav-actions">
-            <a class="bm-btn" href="${buildBookmarkletHref()}" onclick="alert('请把此图标拖拽到浏览器书签栏，不要直接点击。'); return false;" title="拖我到书签栏">📌</a>
-            <button class="fav-add-btn" id="favAddBtn" title="添加网址到我的收藏">＋ 添加收藏</button>
-          </div>
-        </div>
-        <div class="fav-folders">`;
-      folders.forEach((folder, fi) => {
-        const tempInFolder = pendingFavs.filter(p => (p.folder || folders[0].name) === folder.name);
-        const folderCount = (folder.links?.length || 0) + tempInFolder.length;
-        html += `<div class="fav-folder">
-          <div class="fav-folder-header">
-            <span>${escapeHtml(folder.icon || "📁")} ${escapeHtml(folder.name)}</span>
-            <span class="folder-count">${folderCount}</span>
-            <span class="folder-tools">
-              <button class="folder-tool-btn" data-folder-add="${fi}" title="添加到该文件夹">＋</button>
-              <button class="folder-tool-btn" data-folder-rename="${fi}" title="重命名文件夹">✎</button>
-              <button class="folder-tool-btn" data-folder-del="${fi}" title="删除文件夹">✕</button>
-            </span>
-          </div>
-          <div class="link-list">`;
-        if (!folderCount) {
-          html += `<div class="empty-hint">空文件夹</div>`;
-        } else {
-          (folder.links || []).forEach((link, li) => {
-            html += `<a class="link-chip" href="${escapeHtml(link.url)}" target="_blank" rel="noopener">
-              ${faviconHtml(link.url, link.name)}<span>${escapeHtml(link.name)}</span>
-              <button class="move-btn" data-fav-move="${fi}:${li}" title="移动">↪</button>
-              <button class="del-btn" data-type="fav-link" data-folder="${fi}" data-link="${li}" title="删除">✕</button>
-            </a>`;
-          });
-          tempInFolder.forEach(link => {
-            html += `<a class="link-chip temp" href="${escapeHtml(link.url)}" target="_blank" rel="noopener">
-              ${faviconHtml(link.url, link.name)}<span>${escapeHtml(link.name)}</span><span class="temp-badge">临时</span>
-            </a>`;
-          });
-        }
-        html += `</div></div>`;
-      });
-      html += `</div></div>`;
-      return;
-    }
-
-    html += `<div class="category-block">
-      <div class="category-header">${cat.icon} ${escapeHtml(cat.name)} <span class="count">${cat.links.length}</span></div>
-      <div class="link-list">`;
-    if (!cat.links.length) {
-      html += `<div class="empty-hint">暂无网址</div>`;
-    } else {
-      cat.links.forEach((link, li) => {
-        html += `<a class="link-chip" href="${escapeHtml(link.url)}" target="_blank" rel="noopener">
-          ${faviconHtml(link.url, link.name)}<span>${escapeHtml(link.name)}</span>
-          <button class="del-btn" data-type="cat" data-cat="${ci}" data-link="${li}" title="删除">✕</button>
-        </a>`;
-      });
-    }
-    html += `</div></div>`;
-  });
-
-  html += `</div>`;
-  app.innerHTML = html;
-
-  const favAddBtn = $("#favAddBtn");
-  if (favAddBtn) favAddBtn.onclick = () => openAddModal();
-
-  app.querySelectorAll(".del-btn").forEach(btn => {
-    btn.onclick = (e) => {
-      e.preventDefault(); e.stopPropagation();
-      if (!editing) return;
-      const type = btn.dataset.type;
-      if (type === "famous") data.famous.splice(Number(btn.dataset.index), 1);
-      else if (type === "cat") data.categories[Number(btn.dataset.cat)].links.splice(Number(btn.dataset.link), 1);
-      else if (type === "fav-link") favCat.folders[Number(btn.dataset.folder)].links.splice(Number(btn.dataset.link), 1);
-      saveData(); render();
-    };
-  });
-
-  app.querySelectorAll(".move-btn").forEach(btn => {
-    btn.onclick = (e) => {
-      e.preventDefault(); e.stopPropagation();
-      if (!editing) return;
-      const [fiStr, liStr] = btn.dataset.favMove.split(":");
-      const fi = Number(fiStr), li = Number(liStr);
-      const link = favCat.folders[fi].links[li];
-      if (!link) return;
-      const names = favCat.folders.map((f, idx) => `${idx + 1}. ${f.name}`).join("\n");
-      const ans = prompt(`选择目标文件夹序号：\n${names}`, String(fi + 1));
-      if (!ans) return;
-      const target = Number(ans) - 1;
-      if (isNaN(target) || target < 0 || target >= favCat.folders.length || target === fi) return;
-      if (favCat.folders[target].links.some(l => l.url === link.url)) return alert("目标文件夹已存在该网址");
-      favCat.folders[fi].links.splice(li, 1);
-      favCat.folders[target].links.push(link);
-      saveData(); render();
-    };
-  });
-
-  app.querySelectorAll("[data-folder-add]").forEach(btn => {
-    btn.onclick = () => { if (editing) openAddModal({ defaultFolder: favCat.folders[Number(btn.dataset.folderAdd)].name }); };
-  });
-  app.querySelectorAll("[data-folder-rename]").forEach(btn => {
-    btn.onclick = () => {
-      if (!editing) return;
-      const fi = Number(btn.dataset.folderRename);
-      const folder = favCat.folders[fi];
-      const next = prompt("输入新的文件夹名称：", folder.name);
-      if (!next || !next.trim()) return;
-      const newName = next.trim();
-      if (favCat.folders.some((f, idx) => idx !== fi && f.name === newName)) return alert("已存在同名文件夹");
-      const oldName = folder.name;
-      folder.name = newName;
-      pendingFavs.forEach(p => { if (p.folder === oldName) p.folder = newName; });
-      saveData(); render();
-    };
-  });
-  app.querySelectorAll("[data-folder-del]").forEach(btn => {
-    btn.onclick = () => {
-      if (!editing) return;
-      const fi = Number(btn.dataset.folderDel);
-      const folder = favCat.folders[fi];
-      if (favCat.folders.length <= 1) return alert("至少保留一个文件夹");
-      if (!confirm(`删除文件夹「${folder.name}」以及里面的 ${folder.links.length} 个网址？`)) return;
-      favCat.folders.splice(fi, 1);
-      pendingFavs = pendingFavs.filter(p => p.folder !== folder.name);
-      saveData(); render();
-    };
-  });
-}
-
-const passModal = $("#passModal"), passInput = $("#passInput"), passError = $("#passError");
-function openPassModal() {
-  passInput.value = ""; passError.textContent = "";
-  passModal.classList.add("open");
-  setTimeout(() => passInput.focus(), 30);
-}
-function closePassModal() { passModal.classList.remove("open"); }
-
-function commitPendingFavs() {
-  if (!pendingFavs.length) return 0;
-  const favCat = ensureMyFav();
-  let merged = 0;
-  pendingFavs.forEach(item => {
-    const folderName = item.folder || favCat.folders[0].name;
-    let folder = favCat.folders.find(f => f.name === folderName);
-    if (!folder) { folder = { name: folderName, icon: "📁", links: [] }; favCat.folders.push(folder); }
-    const dup = favCat.folders.some(f => f.links.some(l => l.url === item.url));
-    if (!dup) { folder.links.push({ name: item.name, url: item.url }); merged++; }
-  });
-  pendingFavs = [];
-  if (merged > 0) { saveData(); render(); }
-  return merged;
-}
-
-function enterEditing() {
-  editing = true;
-  document.body.classList.add("editing");
-  $("#modeBtn").textContent = "✕ 退出管理";
-  if (pendingFavs.length > 0) {
-    const merged = commitPendingFavs();
-    alert(merged > 0 ? `已自动将 ${merged} 条临时收藏永久保存。` : "临时收藏与已有收藏重复，已自动忽略。");
-  }
-  render();
-}
-function exitEditing() {
-  editing = false;
-  document.body.classList.remove("editing");
-  $("#modeBtn").textContent = "⚙ 管理模式";
-  render();
-}
-
-$("#modeBtn").onclick = () => editing ? exitEditing() : openPassModal();
-$("#passCancel").onclick = closePassModal;
-passModal.onclick = (e) => { if (e.target === passModal) closePassModal(); };
-$("#passOk").onclick = () => {
-  if (passInput.value === getPass()) { closePassModal(); enterEditing(); }
-  else { passError.textContent = "密码不正确，请重试。"; passInput.select(); }
-};
-passInput.onkeydown = (e) => { if (e.key === "Enter") $("#passOk").click(); };
-$("#doneEditBtn").onclick = exitEditing;
-
-$("#resetDefaultBtn").onclick = () => {
-  if (!confirm("确定恢复默认数据吗？")) return;
-  data = JSON.parse(JSON.stringify(defaultData));
-  pendingFavs = []; saveData(); render();
-};
-
-const changePassModal = $("#changePassModal"), newPassInput = $("#newPassInput"), newPassError = $("#newPassError");
-$("#changePassBtn").onclick = () => {
-  newPassInput.value = ""; newPassError.textContent = "";
-  changePassModal.classList.add("open");
-  setTimeout(() => newPassInput.focus(), 30);
-};
-$("#newPassCancel").onclick = () => changePassModal.classList.remove("open");
-changePassModal.onclick = (e) => { if (e.target === changePassModal) changePassModal.classList.remove("open"); };
-$("#newPassSave").onclick = () => {
-  const val = newPassInput.value.trim();
-  if (val.length < 4) { newPassError.textContent = "密码至少 4 位。"; return; }
-  setPass(val); changePassModal.classList.remove("open"); alert("管理密码已修改。");
-};
-newPassInput.onkeydown = (e) => { if (e.key === "Enter") $("#newPassSave").click(); };
-
-const modal = $("#addModal"), mCat = $("#mCat");
-const addModalTitle = $("#addModalTitle"), addModalNote = $("#addModalNote");
-function openAddModal(opts = {}) {
-  const favCat = ensureMyFav();
-  const folders = favCat.folders;
-  const defaultFolder = opts.defaultFolder || folders[0].name;
-  if (!editing) {
-    addModalTitle.textContent = "快速收藏（临时）";
-    mCat.disabled = false;
-    mCat.innerHTML = folders.map(f => `<option value="folder:${escapeHtml(f.name)}">⭐ 我的收藏 / ${escapeHtml(f.icon)} ${escapeHtml(f.name)}</option>`).join("");
-    mCat.value = "folder:" + defaultFolder;
-    addModalNote.style.display = "block";
-    addModalNote.textContent = "当前未进入管理模式：保存后仅临时显示；进入管理模式验证密码后会自动永久保存。";
-  } else {
-    addModalTitle.textContent = "添加网址";
-    mCat.disabled = false;
-    let options = `<option value="famous">新闻名站</option>`;
-    data.categories.forEach((c, i) => { if (c.name !== "我的收藏") options += `<option value="cat:${i}">${escapeHtml(c.icon + " " + c.name)}</option>`; });
-    folders.forEach(f => { options += `<option value="folder:${escapeHtml(f.name)}">⭐ 我的收藏 / ${escapeHtml(f.icon)} ${escapeHtml(f.name)}</option>`; });
-    mCat.innerHTML = options;
-    mCat.value = "folder:" + defaultFolder;
-    addModalNote.style.display = "none";
-  }
-  $("#mName").value = opts.prefillName || "";
-  $("#mUrl").value = opts.prefillUrl || "";
-  modal.classList.add("open");
-  $("#mName").focus();
-}
-$("#mCancel").onclick = () => modal.classList.remove("open");
-modal.onclick = (e) => { if (e.target === modal) modal.classList.remove("open"); };
-$("#mSave").onclick = () => {
-  const name = $("#mName").value.trim();
-  let url = $("#mUrl").value.trim();
-  if (!name || !url) return alert("请填写名称和网址");
-  if (!/^https?:\/\//i.test(url)) url = "https://" + url;
-  const val = mCat.value || "folder:默认收藏";
-  const favCat = ensureMyFav();
-  if (!editing) {
-    const folderName = val.startsWith("folder:") ? val.slice(7) : "默认收藏";
-    pendingFavs.push({ name, url, folder: folderName });
-    modal.classList.remove("open"); render();
-    alert(`已临时加入「我的收藏 / ${folderName}」。进入管理模式后自动永久保存。`);
-    return;
-  }
-  if (val === "famous") data.famous.push({ name, url });
-  else if (val.startsWith("cat:")) data.categories[Number(val.slice(4))].links.push({ name, url });
-  else if (val.startsWith("folder:")) {
-    const folderName = val.slice(7);
-    let folder = favCat.folders.find(f => f.name === folderName);
-    if (!folder) { folder = { name: folderName, icon: "📁", links: [] }; favCat.folders.push(folder); }
-    folder.links.push({ name, url });
-  }
-  saveData(); modal.classList.remove("open"); render();
-};
-
-$("#searchForm").onsubmit = (e) => {
-  e.preventDefault();
-  const q = $("#q").value.trim();
-  if (!q) return;
-  const cur = engines.find(x => x.id === currentEngine) || engines[0];
-  location.href = cur.url + encodeURIComponent(q);
-};
-
-$("#exportBtn").onclick = () => {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "clean-nav-backup.json";
-  a.click();
-};
-$("#importInput").onchange = (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const parsed = JSON.parse(reader.result);
-      if (parsed.famous && parsed.categories) {
-        data = parsed; saveData(); ensureMyFav(); render(); alert("导入成功");
-      } else alert("JSON 缺少 famous 或 categories 字段");
-    } catch { alert("JSON 格式有误"); }
-  };
-  reader.readAsText(file);
-};
-
-async function pushToGithub() {
-  if (!editing) return;
-  ensureMyFav();
-  const cfg = getSyncConfig();
-  if (!cfg.workerUrl || cfg.workerUrl.includes("你的域名")) return alert("请先配置 Worker 地址与同步密码");
-  if (!confirm("将当前页面数据覆盖写入云端，确定？")) return;
-  try {
-    const res = await fetch(cfg.workerUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key: cfg.syncKey, path: "links.json", data })
-    });
-    if (res.ok) alert("已同步到云端 ✓");
-    else alert("同步失败：" + res.status + " " + await res.text());
-  } catch (e) { alert("同步请求失败：" + e.message); }
-}
-
-async function pullFromGithub() {
-  if (!editing) return;
-  const cfg = getSyncConfig();
-  if (!cfg.workerUrl || cfg.workerUrl.includes("你的域名")) return alert("请先配置 Worker 地址与同步密码");
-  if (!confirm("从云端拉取数据，将覆盖当前浏览器本地数据，确定？")) return;
-  try {
-    const res = await fetch(cfg.workerUrl + "?t=" + Date.now());
-    if (!res.ok) throw new Error("拉取失败 " + res.status);
-    const remote = await res.json();
-    if (remote.famous && remote.categories) {
-      data = remote; ensureMyFav(); saveData(); render();
-      alert("已从云端拉取最新数据 ✓");
-    } else alert("远端 links.json 格式不正确");
-  } catch (e) { alert("拉取失败：" + e.message); }
-}
-
-$("#pushGithubBtn").onclick = pushToGithub;
-$("#pullGithubBtn").onclick = pullFromGithub;
-
-renderEngineSelect();
-render();
-</script>
-</body>
-</html>
+function ensureMyFav(){
+  if(!Array.isArray(data.categories))data.categories=[];
+  let fav=data.categories.find(c=>c.name==="我的收藏");
+  if(!fav){fav={name:"我的收藏",icon:"⭐",folders:defaultFavFolders(),links:[]};data.categories.push(fav);saveData()}
+  if(!Array.isArray(fav.folders)||!fav.folders.length)fav.folders=default
