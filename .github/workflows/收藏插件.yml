@@ -17,11 +17,6 @@ jobs:
       - name: 检出仓库
         uses: actions/checkout@v4
 
-      - name: 检查 extension 文件
-        run: |
-          ls -la extension
-          test -f extension/manifest.json
-
       - name: 打包浏览器收藏插件
         run: |
           zip -r 浏览器收藏插件.zip extension
@@ -30,12 +25,16 @@ jobs:
       - name: 发布到 Releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
         run: |
-          gh release view 收藏插件 >/dev/null 2>&1 || gh release create 收藏插件 \
+          echo "Repo: $REPO"
+          gh release view 收藏插件 -R "$REPO" >/dev/null 2>&1 || gh release create 收藏插件 -R "$REPO" \
             --title "收藏插件" \
             --notes "浏览器收藏插件安装包，下载解压后加载到 Chrome / Edge 即可使用。"
 
-          gh release upload 收藏插件 浏览器收藏插件.zip --clobber
-          gh release delete-asset 收藏插件 default.zip -y 2>/dev/null || true
-          gh release delete-asset 收藏插件 收藏插件.zip -y 2>/dev/null || true
-          gh release delete-asset 收藏插件 clean-nav-extension.zip -y 2>/dev/null || true
+          gh release upload 收藏插件 浏览器收藏插件.zip -R "$REPO" --clobber
+
+          gh release delete-asset 收藏插件 default.zip -R "$REPO" -y 2>/dev/null || true
+          gh release delete-asset 收藏插件 收藏插件.zip -R "$REPO" -y 2>/dev/null || true
+          gh release delete-asset 收藏插件 clean-nav-extension.zip -R "$REPO" -y 2>/dev/null || true
+          gh release delete-asset 收藏插件 default.zip -R "$REPO" -y 2>/dev/null || true
