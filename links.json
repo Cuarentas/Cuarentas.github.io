@@ -983,7 +983,12 @@
         {
           "name": "影音娱乐",
           "icon": "🎬",
-          "links": []
+          "links": [
+            {
+              "name": "导入源包 | 猫窝 Meow",
+              "url": "https://upchr.github.io/meow/guide/source-pack.html"
+            }
+          ]
         },
         {
           "name": "生活购物",
